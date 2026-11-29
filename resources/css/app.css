@@ -10,6 +10,8 @@
 
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    /* Judul editorial halaman pelanggan (S5). Tanpa internet jatuh ke serif sistem. */
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
 
     /* Palet dari PRD */
     --color-sun: #F6C945;
@@ -28,27 +30,44 @@
     --color-burgundy: #7D2929;
 }
 
-/* Warna yang otomatis berganti saat mode gelap */
+/* Warna yang otomatis berganti saat mode gelap.
+   S5 (keputusan PO 29 Nov): halaman pelanggan memakai palet yang sama dengan banner dan admin:
+   hijau hutan untuk aksi, krem gading untuk latar, emas untuk sorotan, burgundy untuk peringatan. */
 :root {
-    --latar: #FFFCF4;
+    --latar: #FBF7EE;
     --kartu: #FFFFFF;
-    --teks: #292524;
-    --teks-lemah: #78716C;
-    --garis: #E7E5E4;
+    --teks: #1F2420;
+    --teks-lemah: #5F665E;
+    --garis: #E8E1D3;
 
-    /* Warna aksi bersama (tombol, fokus). Halaman pelanggan tetap kuning. */
-    --aksen: #F6C945;
-    --aksen-hover: color-mix(in oklab, #F6C945 85%, transparent);
-    --aksen-teks: #292524;
-    --aksen-lembut: color-mix(in oklab, #F6C945 25%, transparent);
-    --fokus: #F6C945;
+    --aksen: #174D35;
+    --aksen-hover: #0F3A27;
+    --aksen-teks: #FFFFFF;
+    --aksen-lembut: #E8F0EB;
+    --aksen-tulisan: #174D35;
+    --fokus: #174D35;
+    --bahaya: #7D2929;
+    --bahaya-lembut: #F7ECEC;
+    --perhatian: #FFF5DF;
+    --sorot: #F5C542;
 }
 .dark {
-    --latar: #1C1917;
-    --kartu: #292524;
-    --teks: #FAFAF9;
-    --teks-lemah: #A8A29E;
-    --garis: #44403C;
+    --latar: #121513;
+    --kartu: #1A1E1B;
+    --teks: #EEF1ED;
+    --teks-lemah: #9BA39A;
+    --garis: #2C322E;
+
+    --aksen: #1F6B49;
+    --aksen-hover: #268257;
+    --aksen-teks: #FFFFFF;
+    --aksen-lembut: #1D3327;
+    --aksen-tulisan: #7FCB9B;
+    --fokus: #5BB57A;
+    --bahaya: #E28B8B;
+    --bahaya-lembut: #3A2222;
+    --perhatian: #332B17;
+    --sorot: #F5C542;
 }
 
 /* Admin Panel: netral mendominasi, hijau hutan hanya untuk aksi utama,
@@ -102,6 +121,7 @@
     --color-bahaya: var(--bahaya);
     --color-bahaya-lembut: var(--bahaya-lembut);
     --color-perhatian: var(--perhatian);
+    --color-sorot: var(--sorot);
 }
 
 @layer base {
@@ -128,11 +148,28 @@
     .admin-tabel tbody td { @apply border-b border-garis px-3 py-3 align-middle first:pl-5 last:pr-5; }
     .admin-tabel tbody tr:last-child td { @apply border-b-0; }
     .admin-tabel tbody tr { @apply transition-colors hover:bg-latar; }
+
+    /* Halaman pelanggan (S5): ukuran besar dan kontras tinggi karena banyak pelanggan berusia lanjut */
+    .toko-judul { @apply font-display font-semibold tracking-tight text-teks; }
+    .toko-eyebrow { @apply text-xs font-bold uppercase tracking-[0.14em] text-aksen-tulisan; }
+    .toko-label { @apply mb-1.5 block text-sm font-semibold text-teks; }
+    .toko-input {
+        @apply min-h-12 w-full rounded-xl border border-garis bg-kartu px-4 py-3 text-base text-teks transition placeholder:text-teks-lemah focus:border-fokus focus:outline-none focus:ring-2 focus:ring-fokus/25;
+    }
+    .toko-chip {
+        @apply inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-garis bg-kartu px-4 text-sm font-semibold text-teks transition hover:border-aksen focus:outline-none focus-visible:ring-2 focus-visible:ring-fokus;
+    }
+    .toko-chip[aria-current] { @apply border-aksen bg-aksen text-aksen-teks; }
+    .toko-panel { @apply rounded-2xl border border-garis bg-kartu; }
+    .toko-pilihan {
+        @apply flex cursor-pointer items-start gap-3 rounded-xl border border-garis bg-kartu p-4 transition hover:border-aksen has-[:checked]:border-aksen has-[:checked]:bg-aksen-lembut has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-fokus;
+    }
 }
 
-/* Admin: gerak singkat, dan dimatikan bila pengguna meminta */
+/* Gerak singkat, dan dimatikan bila pengguna meminta (admin dan pelanggan) */
 @media (prefers-reduced-motion: reduce) {
-    .admin-ui *, .admin-ui *::before, .admin-ui *::after {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
     }
