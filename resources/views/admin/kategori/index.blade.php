@@ -8,39 +8,28 @@
         <x-button :href="route('admin.kategori.create')"><x-icon nama="plus" ukuran="size-4" /> Tambah kategori</x-button>
     </div>
 
-    <div class="mt-4 rounded-2xl border border-garis bg-kartu p-5">
+    <x-admin.panel class="mt-4" :rapat="true">
         @if ($kategori->isEmpty())
-            <div class="rounded-xl border border-dashed border-garis p-10 text-center">
-                <x-icon nama="tag" ukuran="size-10 mx-auto text-teks-lemah" />
-                <p class="mt-3 font-semibold">Belum ada kategori</p>
-                <p class="text-sm text-teks-lemah">Buat kategori dulu sebelum menambah produk.</p>
-            </div>
+            <x-admin.kosong ikon="tag" judul="Belum ada kategori" pesan="Buat kategori dulu sebelum menambah produk." />
         @else
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="text-teks-lemah">
-                        <tr><th class="py-2 pr-3 font-semibold">Kategori</th><th class="px-3 py-2 font-semibold">Deskripsi</th><th class="px-3 py-2 text-right font-semibold">Produk</th><th class="py-2 pl-3 font-semibold"><span class="sr-only">Aksi</span></th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($kategori as $k)
-                            <tr class="border-t border-garis">
-                                <td class="py-2.5 pr-3"><span class="font-bold">{{ $k->nama_kategori }}</span><span class="block text-xs text-teks-lemah">{{ $k->slug }}</span></td>
-                                <td class="px-3 py-2.5 text-teks-lemah">{{ $k->deskripsi ?: '—' }}</td>
-                                <td class="px-3 py-2.5 text-right tabular-nums">{{ $k->products_count }}</td>
-                                <td class="py-2.5 pl-3">
-                                    <div class="flex justify-end gap-2">
-                                        <x-button :href="route('admin.kategori.edit', $k)" varian="garis" class="!px-3 !py-1.5">Ubah</x-button>
-                                        <form method="POST" action="{{ route('admin.kategori.destroy', $k) }}" onsubmit="return confirm('Hapus kategori {{ $k->nama_kategori }}?')">
-                                            @csrf @method('DELETE')
-                                            <x-button type="submit" varian="garis" class="!px-3 !py-1.5" aria-label="Hapus {{ $k->nama_kategori }}"><x-icon nama="trash" ukuran="size-4" /></x-button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+            <ul class="divide-y divide-garis">
+                @foreach ($kategori as $k)
+                    <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
+                        <div class="min-w-0 flex-1 basis-56">
+                            <p class="font-semibold">{{ $k->nama_kategori }}</p>
+                            <p class="text-sm text-teks-lemah">{{ $k->deskripsi ?: 'Tanpa deskripsi' }}</p>
+                        </div>
+                        <span class="text-sm text-teks-lemah tabular-nums">{{ $k->products_count }} produk</span>
+                        <div class="flex gap-2">
+                            <x-button :href="route('admin.kategori.edit', $k)" varian="garis" ukuran="kecil">Ubah</x-button>
+                            <x-admin.konfirmasi :action="route('admin.kategori.destroy', $k)" method="DELETE" :bahaya="true"
+                                :judul="'Hapus kategori '.$k->nama_kategori.'?'" pesan="Kategori yang masih punya produk tidak bisa dihapus." tombol="Ya, hapus">
+                                <x-button type="submit" varian="bahaya" ukuran="kecil" class="min-w-9" aria-label="Hapus {{ $k->nama_kategori }}" title="Hapus"><x-icon nama="trash" ukuran="size-4" /></x-button>
+                            </x-admin.konfirmasi>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
         @endif
-    </div>
+    </x-admin.panel>
 @endsection

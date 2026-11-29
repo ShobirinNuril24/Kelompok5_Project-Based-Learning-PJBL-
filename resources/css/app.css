@@ -18,6 +18,14 @@
     --color-wood-dark: #38251D;
     --color-cream: #FFFCF4;
     --color-ink: #292524;
+
+    /* Palet Admin Panel (S4, keputusan PO 29 Nov) */
+    --color-forest: #174D35;
+    --color-forest-tua: #0F3A27;
+    --color-hijau-segar: #319653;
+    --color-krem-hangat: #FFF5DF;
+    --color-emas: #F5C542;
+    --color-burgundy: #7D2929;
 }
 
 /* Warna yang otomatis berganti saat mode gelap */
@@ -27,6 +35,13 @@
     --teks: #292524;
     --teks-lemah: #78716C;
     --garis: #E7E5E4;
+
+    /* Warna aksi bersama (tombol, fokus). Halaman pelanggan tetap kuning. */
+    --aksen: #F6C945;
+    --aksen-hover: color-mix(in oklab, #F6C945 85%, transparent);
+    --aksen-teks: #292524;
+    --aksen-lembut: color-mix(in oklab, #F6C945 25%, transparent);
+    --fokus: #F6C945;
 }
 .dark {
     --latar: #1C1917;
@@ -36,16 +51,89 @@
     --garis: #44403C;
 }
 
+/* Admin Panel: netral mendominasi, hijau hutan hanya untuk aksi utama,
+   navigasi aktif, dan fokus. Berlaku hanya di dalam <body class="admin-ui">. */
+.admin-ui {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+    --latar: #F7F8F6;
+    --kartu: #FFFFFF;
+    --teks: #202520;
+    --teks-lemah: #70766F;
+    --garis: #E6E9E4;
+    --aksen: #174D35;
+    --aksen-hover: #0F3A27;
+    --aksen-teks: #FFFFFF;
+    --aksen-lembut: #E8F0EB;
+    --aksen-tulisan: #174D35;
+    --fokus: #174D35;
+    --bahaya: #7D2929;
+    --bahaya-lembut: #F7ECEC;
+    --perhatian: #FFF5DF;
+}
+.dark .admin-ui {
+    --latar: #121513;
+    --kartu: #1A1E1B;
+    --teks: #EEF1ED;
+    --teks-lemah: #9BA39A;
+    --garis: #2C322E;
+    --aksen: #1F6B49;
+    --aksen-hover: #268257;
+    --aksen-teks: #FFFFFF;
+    --aksen-lembut: #1D3327;
+    --aksen-tulisan: #7FCB9B;
+    --fokus: #5BB57A;
+    --bahaya: #E28B8B;
+    --bahaya-lembut: #3A2222;
+    --perhatian: #332B17;
+}
+
 @theme inline {
     --color-latar: var(--latar);
     --color-kartu: var(--kartu);
     --color-teks: var(--teks);
     --color-teks-lemah: var(--teks-lemah);
     --color-garis: var(--garis);
+    --color-aksen: var(--aksen);
+    --color-aksen-hover: var(--aksen-hover);
+    --color-aksen-teks: var(--aksen-teks);
+    --color-aksen-lembut: var(--aksen-lembut);
+    --color-aksen-tulisan: var(--aksen-tulisan);
+    --color-fokus: var(--fokus);
+    --color-bahaya: var(--bahaya);
+    --color-bahaya-lembut: var(--bahaya-lembut);
+    --color-perhatian: var(--perhatian);
 }
 
 @layer base {
     html { scroll-behavior: smooth; }
     body { @apply bg-latar font-sans text-teks antialiased; }
     [x-cloak] { display: none !important; }
+}
+
+/* Komponen form dan filter admin (satu sumber gaya, tidak ditulis ulang per halaman) */
+@layer components {
+    .admin-input {
+        @apply min-h-10 w-full rounded-lg border border-garis bg-kartu px-3 py-2 text-sm text-teks transition placeholder:text-teks-lemah focus:border-fokus focus:outline-none focus:ring-2 focus:ring-fokus/25;
+    }
+    .admin-label { @apply mb-1.5 block text-sm font-medium text-teks; }
+    .admin-bantuan { @apply mt-1.5 text-xs leading-relaxed text-teks-lemah; }
+    .admin-galat { @apply mt-1.5 text-sm text-bahaya; }
+    .admin-cek { @apply size-4 shrink-0 rounded accent-aksen; }
+    .admin-chip {
+        @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-garis bg-kartu px-3 text-sm font-medium text-teks transition hover:border-teks-lemah focus:outline-none focus-visible:ring-2 focus-visible:ring-fokus;
+    }
+    .admin-chip[aria-current] { @apply border-aksen bg-aksen text-aksen-teks hover:border-aksen; }
+    .admin-tabel { @apply w-full text-left text-sm; }
+    .admin-tabel thead th { @apply border-b border-garis px-3 py-2.5 text-xs font-medium uppercase tracking-wide text-teks-lemah first:pl-5 last:pr-5; }
+    .admin-tabel tbody td { @apply border-b border-garis px-3 py-3 align-middle first:pl-5 last:pr-5; }
+    .admin-tabel tbody tr:last-child td { @apply border-b-0; }
+    .admin-tabel tbody tr { @apply transition-colors hover:bg-latar; }
+}
+
+/* Admin: gerak singkat, dan dimatikan bila pengguna meminta */
+@media (prefers-reduced-motion: reduce) {
+    .admin-ui *, .admin-ui *::before, .admin-ui *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
 }

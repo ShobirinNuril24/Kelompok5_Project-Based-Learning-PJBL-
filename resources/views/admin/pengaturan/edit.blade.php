@@ -3,77 +3,67 @@
 @section('judul', 'Pengaturan Toko')
 
 @section('konten')
-    @php
-        $in = 'w-full rounded-lg border border-garis bg-kartu px-3 py-2.5 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sun';
-        $kartu = 'rounded-2xl border border-garis bg-kartu p-5';
-        $galat = 'mt-1 text-sm text-red-600 dark:text-red-400';
-        $jadwal = $toko->jadwal_operasional ?? [];
-    @endphp
+    @php $jadwal = $toko->jadwal_operasional ?? []; @endphp
 
-    <form method="POST" action="{{ route('admin.pengaturan.update') }}" enctype="multipart/form-data" class="max-w-4xl space-y-6">
+    <form method="POST" action="{{ route('admin.pengaturan.update') }}" enctype="multipart/form-data" class="max-w-4xl space-y-5">
         @csrf @method('PUT')
 
         {{-- Status toko --}}
-        <section class="{{ $kartu }}">
-            <h2 class="font-extrabold">Status toko</h2>
+        <x-admin.panel judul="Status toko">
             <input type="hidden" name="toko_buka" value="0">
-            <label class="mt-3 flex items-start gap-3 text-sm">
-                <input type="checkbox" name="toko_buka" value="1" @checked(old('toko_buka', $toko->toko_buka)) class="mt-0.5 size-4 accent-[#F6C945]">
-                <span><b>Toko menerima pesanan online</b><br><span class="text-teks-lemah">Matikan untuk menutup pemesanan seketika (di luar jadwal). Jika dimatikan, checkout ditolak walau jam operasional sedang buka.</span></span>
+            <label class="flex items-start gap-3 text-sm">
+                <input type="checkbox" name="toko_buka" value="1" @checked(old('toko_buka', $toko->toko_buka)) class="admin-cek mt-0.5">
+                <span><span class="font-medium">Toko menerima pesanan online</span><span class="mt-0.5 block text-teks-lemah">Matikan untuk menutup pemesanan seketika (di luar jadwal). Jika dimatikan, checkout ditolak walau jam operasional sedang buka.</span></span>
             </label>
-        </section>
+        </x-admin.panel>
 
         {{-- Identitas --}}
-        <section class="{{ $kartu }}">
-            <h2 class="font-extrabold">Informasi toko</h2>
-            <div class="mt-3 grid gap-4 sm:grid-cols-2">
-                <x-input label="Nama toko" name="nama_toko" :value="$toko->nama_toko" required maxlength="100" />
-                <x-input label="Nomor WhatsApp toko" name="no_whatsapp" type="tel" inputmode="tel" :value="$toko->no_whatsapp" placeholder="081234567890" required />
+        <x-admin.panel judul="Informasi toko">
+            <div class="grid gap-4 sm:grid-cols-2">
+                <x-admin.isian label="Nama toko" name="nama_toko" :value="$toko->nama_toko" required maxlength="100" />
+                <x-admin.isian label="Nomor WhatsApp toko" name="no_whatsapp" type="tel" inputmode="tel" :value="$toko->no_whatsapp" placeholder="081234567890" required
+                    bantuan="Dipakai untuk tombol WhatsApp di halaman pelanggan." />
                 <div class="sm:col-span-2">
-                    <label for="alamat_toko" class="mb-1 block text-sm font-semibold">Alamat toko</label>
-                    <textarea id="alamat_toko" name="alamat_toko" rows="2" maxlength="500" class="{{ $in }}">{{ old('alamat_toko', $toko->alamat_toko) }}</textarea>
-                    @error('alamat_toko') <p class="{{ $galat }}">{{ $message }}</p> @enderror
+                    <label for="alamat_toko" class="admin-label">Alamat toko</label>
+                    <textarea id="alamat_toko" name="alamat_toko" rows="2" maxlength="500" class="admin-input">{{ old('alamat_toko', $toko->alamat_toko) }}</textarea>
+                    @error('alamat_toko') <p class="admin-galat">{{ $message }}</p> @enderror
                 </div>
             </div>
-        </section>
+        </x-admin.panel>
 
         {{-- Jadwal --}}
-        <section class="{{ $kartu }}">
-            <h2 class="font-extrabold">Jam operasional</h2>
-            <p class="mt-1 text-sm text-teks-lemah">Jam buka termasuk, jam tutup tidak termasuk (ORD §2.2). Zona waktu WIB.</p>
-            <div class="mt-3 space-y-2">
+        <x-admin.panel judul="Jam operasional" keterangan="Jam buka termasuk, jam tutup tidak termasuk. Zona waktu WIB." :rapat="true">
+            <ul class="divide-y divide-garis">
                 @foreach ($hari as $kunci => $nama)
-                    <div class="grid grid-cols-[5rem_1fr_1fr] items-center gap-3 sm:grid-cols-[7rem_auto_1fr_1fr]">
-                        <span class="text-sm font-bold">{{ $nama }}</span>
-                        <div class="order-last col-span-3 sm:order-none sm:col-span-1">
+                    <li class="grid grid-cols-2 items-center gap-x-3 gap-y-2 px-5 py-3 sm:grid-cols-[8rem_6rem_1fr_1fr]">
+                        <span class="text-sm font-medium">{{ $nama }}</span>
+                        <div class="justify-self-end sm:justify-self-start">
                             <input type="hidden" name="jadwal[{{ $kunci }}][is_open]" value="0">
-                            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="jadwal[{{ $kunci }}][is_open]" value="1" @checked(old("jadwal.$kunci.is_open", $jadwal[$kunci]['is_open'] ?? true)) class="size-4 accent-[#F6C945]"> Buka</label>
+                            <label class="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" name="jadwal[{{ $kunci }}][is_open]" value="1" @checked(old("jadwal.$kunci.is_open", $jadwal[$kunci]['is_open'] ?? true)) class="admin-cek"> Buka</label>
                         </div>
                         <div>
-                            <label for="open_{{ $kunci }}" class="sr-only">Jam buka {{ $nama }}</label>
-                            <input id="open_{{ $kunci }}" type="time" name="jadwal[{{ $kunci }}][open]" value="{{ old("jadwal.$kunci.open", $jadwal[$kunci]['open'] ?? '05:30') }}" required class="{{ $in }}">
+                            <label for="open_{{ $kunci }}" class="mb-1 block text-xs text-teks-lemah sm:sr-only">Jam buka {{ $nama }}</label>
+                            <input id="open_{{ $kunci }}" type="time" name="jadwal[{{ $kunci }}][open]" value="{{ old("jadwal.$kunci.open", $jadwal[$kunci]['open'] ?? '05:30') }}" required class="admin-input tabular-nums">
                         </div>
                         <div>
-                            <label for="close_{{ $kunci }}" class="sr-only">Jam tutup {{ $nama }}</label>
-                            <input id="close_{{ $kunci }}" type="time" name="jadwal[{{ $kunci }}][close]" value="{{ old("jadwal.$kunci.close", $jadwal[$kunci]['close'] ?? '11:30') }}" required class="{{ $in }}">
+                            <label for="close_{{ $kunci }}" class="mb-1 block text-xs text-teks-lemah sm:sr-only">Jam tutup {{ $nama }}</label>
+                            <input id="close_{{ $kunci }}" type="time" name="jadwal[{{ $kunci }}][close]" value="{{ old("jadwal.$kunci.close", $jadwal[$kunci]['close'] ?? '11:30') }}" required class="admin-input tabular-nums">
                         </div>
-                    </div>
+                    </li>
                 @endforeach
-            </div>
-            <p class="mt-3 text-sm text-teks-lemah">Tanggal tutup khusus (Idulfitri, dll.) diatur di menu <a href="{{ route('admin.hari-libur.index') }}" class="font-bold underline">Hari Libur</a>.</p>
-        </section>
+            </ul>
+            <p class="border-t border-garis px-5 py-3 text-sm text-teks-lemah">Tanggal tutup khusus (Idulfitri, dll.) diatur di menu <a href="{{ route('admin.hari-libur.index') }}" class="font-medium text-aksen-tulisan underline">Hari Libur</a>.</p>
+        </x-admin.panel>
 
         {{-- Pembayaran --}}
-        <section class="{{ $kartu }}">
-            <h2 class="font-extrabold">Pembayaran Transfer/QRIS</h2>
-            <p class="mt-1 text-sm text-teks-lemah">Ditampilkan kepada pelanggan di halaman pesanan yang menunggu pembayaran. Verifikasi tetap manual oleh admin.</p>
-            <div class="mt-3 grid gap-4 sm:grid-cols-2">
-                <x-input label="Nama bank" name="nama_bank" :value="$toko->nama_bank" placeholder="BCA" maxlength="100" />
-                <x-input label="Nomor rekening" name="no_rekening" inputmode="numeric" :value="$toko->no_rekening" maxlength="50" />
-                <div class="sm:col-span-2"><x-input label="Atas nama" name="atas_nama_rekening" :value="$toko->atas_nama_rekening" maxlength="255" /></div>
-                <x-input label="Batas waktu pembayaran (menit)" name="batas_pembayaran_menit" type="number" :value="$toko->batas_pembayaran_menit" min="5" max="1440" required />
+        <x-admin.panel judul="Pembayaran Transfer/QRIS" keterangan="Ditampilkan kepada pelanggan di halaman pesanan yang menunggu pembayaran. Verifikasi tetap manual oleh admin.">
+            <div class="grid gap-4 sm:grid-cols-2">
+                <x-admin.isian label="Nama bank" name="nama_bank" :value="$toko->nama_bank" placeholder="BCA" maxlength="100" />
+                <x-admin.isian label="Nomor rekening" name="no_rekening" inputmode="numeric" :value="$toko->no_rekening" maxlength="50" />
+                <div class="sm:col-span-2"><x-admin.isian label="Atas nama" name="atas_nama_rekening" :value="$toko->atas_nama_rekening" maxlength="255" /></div>
+                <x-admin.isian label="Batas waktu pembayaran (menit)" name="batas_pembayaran_menit" type="number" :value="$toko->batas_pembayaran_menit" min="5" max="1440" required />
             </div>
-            <div class="mt-4 flex flex-wrap items-start gap-4">
+            <div class="mt-5 flex flex-wrap items-start gap-4 border-t border-garis pt-5">
                 <div class="grid size-28 shrink-0 place-items-center overflow-hidden rounded-lg border border-garis bg-white">
                     @if ($toko->gambar_qris)
                         <img src="{{ asset('storage/'.$toko->gambar_qris) }}" alt="Kode QRIS saat ini" class="size-full object-contain p-1">
@@ -82,34 +72,34 @@
                     @endif
                 </div>
                 <div class="min-w-0 flex-1">
-                    <label for="gambar_qris" class="mb-1 block text-sm font-semibold">Gambar QRIS (JPG, PNG, WEBP, maks. 2 MB)</label>
+                    <label for="gambar_qris" class="admin-label">Gambar QRIS</label>
                     <input id="gambar_qris" type="file" name="gambar_qris" accept="image/jpeg,image/png,image/webp"
-                           class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-sun file:px-4 file:py-2 file:font-bold file:text-ink">
-                    @error('gambar_qris') <p class="{{ $galat }}">{{ $message }}</p> @enderror
+                           class="block w-full text-sm text-teks-lemah file:mr-3 file:min-h-10 file:rounded-lg file:border file:border-garis file:bg-kartu file:px-4 file:text-sm file:font-semibold file:text-teks hover:file:bg-latar">
+                    <p class="admin-bantuan">JPG, PNG, atau WEBP, maksimal 2 MB.</p>
+                    @error('gambar_qris') <p class="admin-galat">{{ $message }}</p> @enderror
                     @if ($toko->gambar_qris)
-                        <label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="hapus_qris" value="1" class="size-4 accent-[#F6C945]"> Hapus QRIS saat ini</label>
+                        <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" name="hapus_qris" value="1" class="admin-cek"> Hapus QRIS saat ini</label>
                     @endif
                 </div>
             </div>
-        </section>
+        </x-admin.panel>
 
         {{-- Operasional --}}
-        <section class="{{ $kartu }}">
-            <h2 class="font-extrabold">Aturan pesanan dan pengantaran</h2>
-            <div class="mt-3 grid gap-4 sm:grid-cols-2">
-                <x-input label="Minimum pesanan (Rp, 0 = tanpa minimum)" name="minimum_pesanan" type="number" :value="$toko->minimum_pesanan" min="0" required />
-                <x-input label="Radius pengantaran (km, keterangan)" name="radius_antar_km" type="number" step="0.1" min="0" max="99.9" :value="$toko->radius_antar_km" />
+        <x-admin.panel judul="Aturan pesanan dan pengantaran">
+            <div class="grid gap-4 sm:grid-cols-2">
+                <x-admin.isian label="Minimum pesanan (Rp, 0 = tanpa minimum)" name="minimum_pesanan" type="number" :value="$toko->minimum_pesanan" min="0" required />
+                <x-admin.isian label="Radius pengantaran (km, keterangan)" name="radius_antar_km" type="number" step="0.1" min="0" max="99.9" :value="$toko->radius_antar_km" />
                 <div class="sm:col-span-2">
-                    <label for="catatan_pengantaran" class="mb-1 block text-sm font-semibold">Catatan pengantaran (tampil di halaman Tentang Kami)</label>
-                    <textarea id="catatan_pengantaran" name="catatan_pengantaran" rows="2" maxlength="1000" class="{{ $in }}">{{ old('catatan_pengantaran', $toko->catatan_pengantaran) }}</textarea>
-                    @error('catatan_pengantaran') <p class="{{ $galat }}">{{ $message }}</p> @enderror
+                    <label for="catatan_pengantaran" class="admin-label">Catatan pengantaran (tampil di halaman Tentang Kami)</label>
+                    <textarea id="catatan_pengantaran" name="catatan_pengantaran" rows="2" maxlength="1000" class="admin-input">{{ old('catatan_pengantaran', $toko->catatan_pengantaran) }}</textarea>
+                    @error('catatan_pengantaran') <p class="admin-galat">{{ $message }}</p> @enderror
                 </div>
             </div>
-            <p class="mt-3 text-sm text-teks-lemah">Radius hanya keterangan. Sesuai ORD, pesanan antar selalu menunggu konfirmasi admin lewat WhatsApp, termasuk bila alamat di luar jangkauan.</p>
-        </section>
+            <p class="admin-bantuan mt-3">Radius hanya keterangan. Pesanan antar selalu menunggu konfirmasi admin lewat WhatsApp, termasuk bila alamat di luar jangkauan.</p>
+        </x-admin.panel>
 
-        <div class="sticky bottom-0 -mx-4 border-t border-garis bg-latar/95 px-4 py-3 backdrop-blur lg:-mx-8 lg:px-8">
-            <x-button type="submit">Simpan pengaturan</x-button>
+        <div class="sticky bottom-0 -mx-4 border-t border-garis bg-kartu/95 px-4 py-3 backdrop-blur lg:-mx-8 lg:px-8">
+            <x-button type="submit" class="w-full sm:w-auto">Simpan pengaturan</x-button>
         </div>
     </form>
 @endsection

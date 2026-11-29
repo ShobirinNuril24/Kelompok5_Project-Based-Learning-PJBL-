@@ -3,73 +3,84 @@
 @section('judul', $produk->exists ? 'Ubah Produk' : 'Tambah Produk')
 
 @section('konten')
-    @php $in = 'w-full rounded-lg border border-garis bg-kartu px-3 py-2.5 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sun'; @endphp
+    <a href="{{ route('admin.produk.index') }}" class="inline-flex items-center gap-1 text-sm font-medium text-teks-lemah hover:text-teks">← Daftar produk</a>
 
     @if ($kategori->isEmpty())
-        <div class="max-w-xl rounded-2xl border border-dashed border-garis bg-kartu p-8 text-center">
-            <p class="font-semibold">Belum ada kategori</p>
-            <p class="text-sm text-teks-lemah">Produk harus punya kategori. Buat kategori dulu.</p>
-            <x-button :href="route('admin.kategori.create')" class="mt-4">Tambah kategori</x-button>
-        </div>
+        <x-admin.panel class="mt-4 max-w-xl">
+            <x-admin.kosong ikon="tag" judul="Belum ada kategori" pesan="Produk harus punya kategori. Buat kategori dulu.">
+                <x-button :href="route('admin.kategori.create')" class="mt-4">Tambah kategori</x-button>
+            </x-admin.kosong>
+        </x-admin.panel>
     @else
         <form method="POST" enctype="multipart/form-data"
               action="{{ $produk->exists ? route('admin.produk.update', $produk) : route('admin.produk.store') }}"
-              class="max-w-3xl space-y-4 rounded-2xl border border-garis bg-kartu p-5">
+              class="mt-4 max-w-3xl space-y-5">
             @csrf
             @if ($produk->exists) @method('PUT') @endif
 
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div class="sm:col-span-2"><x-input label="Nama produk" name="nama_produk" :value="$produk->nama_produk" required maxlength="150" /></div>
-                <div>
-                    <label for="category_id" class="mb-1 block text-sm font-semibold">Kategori</label>
-                    <select id="category_id" name="category_id" required class="{{ $in }}">
-                        <option value="">Pilih kategori</option>
-                        @foreach ($kategori as $k)
-                            <option value="{{ $k->id }}" @selected(old('category_id', $produk->category_id) == $k->id)>{{ $k->nama_kategori }}</option>
-                        @endforeach
-                    </select>
-                    @error('category_id') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+            <x-admin.panel judul="Informasi produk">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="sm:col-span-2"><x-admin.isian label="Nama produk" name="nama_produk" :value="$produk->nama_produk" required maxlength="150" /></div>
+                    <div>
+                        <label for="category_id" class="admin-label">Kategori</label>
+                        <select id="category_id" name="category_id" required class="admin-input">
+                            <option value="">Pilih kategori</option>
+                            @foreach ($kategori as $k)
+                                <option value="{{ $k->id }}" @selected(old('category_id', $produk->category_id) == $k->id)>{{ $k->nama_kategori }}</option>
+                            @endforeach
+                        </select>
+                        @error('category_id') <p class="admin-galat">{{ $message }}</p> @enderror
+                    </div>
+                    <x-admin.isian label="Satuan (kg, pouch, dus, ...)" name="satuan" :value="$produk->satuan" required maxlength="50" />
+                    <x-admin.isian label="Harga (Rp)" name="harga" type="number" :value="$produk->harga" min="0" max="100000000" step="1" inputmode="numeric" required />
+                    <div class="sm:col-span-2">
+                        <label for="deskripsi" class="admin-label">Deskripsi (opsional)</label>
+                        <textarea id="deskripsi" name="deskripsi" rows="3" maxlength="2000" class="admin-input">{{ old('deskripsi', $produk->deskripsi) }}</textarea>
+                        @error('deskripsi') <p class="admin-galat">{{ $message }}</p> @enderror
+                    </div>
                 </div>
-                <x-input label="Satuan (kg, pouch, dus, ...)" name="satuan" :value="$produk->satuan" required maxlength="50" />
-                <x-input label="Harga (Rp)" name="harga" type="number" :value="$produk->harga" min="0" max="100000000" step="1" inputmode="numeric" required />
+            </x-admin.panel>
+
+            <x-admin.panel judul="Ketersediaan dan tampilan">
                 @php $ada = (bool) old('tersedia', $produk->tersedia ?? true); @endphp
                 <fieldset>
-                    <legend class="mb-1 block text-sm font-semibold">Ketersediaan</legend>
-                    <div class="flex gap-4 pt-2">
-                        <label class="flex items-center gap-2"><input type="radio" name="tersedia" value="1" @checked($ada) class="size-4 accent-[#F6C945]"> Ada</label>
-                        <label class="flex items-center gap-2"><input type="radio" name="tersedia" value="0" @checked(! $ada) class="size-4 accent-[#F6C945]"> Habis</label>
+                    <legend class="admin-label">Ketersediaan</legend>
+                    <div class="grid grid-cols-2 gap-2 sm:max-w-sm">
+                        <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-garis px-3 text-sm has-checked:border-aksen has-checked:bg-aksen-lembut"><input type="radio" name="tersedia" value="1" @checked($ada) class="admin-cek"> Ada</label>
+                        <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-garis px-3 text-sm has-checked:border-aksen has-checked:bg-aksen-lembut"><input type="radio" name="tersedia" value="0" @checked(! $ada) class="admin-cek"> Habis</label>
                     </div>
+                    <p class="admin-bantuan">Produk Habis tetap tampil di katalog, tetapi tidak bisa dipesan.</p>
                 </fieldset>
-                <div class="sm:col-span-2">
-                    <label for="deskripsi" class="mb-1 block text-sm font-semibold">Deskripsi (opsional)</label>
-                    <textarea id="deskripsi" name="deskripsi" rows="3" maxlength="2000" class="{{ $in }}">{{ old('deskripsi', $produk->deskripsi) }}</textarea>
-                    @error('deskripsi') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
+
+                <div class="mt-5 space-y-3 border-t border-garis pt-5 text-sm">
+                    <input type="hidden" name="is_active" value="0">
+                    <label class="flex items-start gap-3"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $produk->is_active)) class="admin-cek mt-0.5">
+                        <span><span class="font-medium">Aktif</span><span class="block text-teks-lemah">Tampil di katalog pelanggan.</span></span></label>
+                    <input type="hidden" name="is_unggulan" value="0">
+                    <label class="flex items-start gap-3"><input type="checkbox" name="is_unggulan" value="1" @checked(old('is_unggulan', $produk->is_unggulan)) class="admin-cek mt-0.5">
+                        <span><span class="font-medium">Produk unggulan</span><span class="block text-teks-lemah">Ditampilkan di beranda.</span></span></label>
                 </div>
-            </div>
+            </x-admin.panel>
 
-            <div class="flex flex-wrap items-start gap-4">
-                <x-gambar-produk :produk="$produk" class="size-24 shrink-0 rounded-lg" />
-                <div class="min-w-0 flex-1">
-                    <label for="gambar" class="mb-1 block text-sm font-semibold">Gambar produk (JPG, PNG, WEBP, maks. 2 MB)</label>
-                    <input id="gambar" type="file" name="gambar" accept="image/jpeg,image/png,image/webp"
-                           class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-sun file:px-4 file:py-2 file:font-bold file:text-ink">
-                    @error('gambar') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
-                    @if ($produk->gambar)
-                        <label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="hapus_gambar" value="1" class="size-4 accent-[#F6C945]"> Hapus gambar saat ini</label>
-                    @endif
+            <x-admin.panel judul="Gambar produk">
+                <div class="flex flex-wrap items-start gap-4">
+                    <x-gambar-produk :produk="$produk" class="size-24 shrink-0 rounded-lg border border-garis" />
+                    <div class="min-w-0 flex-1">
+                        <label for="gambar" class="admin-label">Pilih gambar</label>
+                        <input id="gambar" type="file" name="gambar" accept="image/jpeg,image/png,image/webp"
+                               class="block w-full text-sm text-teks-lemah file:mr-3 file:min-h-10 file:rounded-lg file:border file:border-garis file:bg-kartu file:px-4 file:text-sm file:font-semibold file:text-teks hover:file:bg-latar">
+                        <p class="admin-bantuan">JPG, PNG, atau WEBP, maksimal 2 MB.</p>
+                        @error('gambar') <p class="admin-galat">{{ $message }}</p> @enderror
+                        @if ($produk->gambar)
+                            <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" name="hapus_gambar" value="1" class="admin-cek"> Hapus gambar saat ini</label>
+                        @endif
+                    </div>
                 </div>
-            </div>
+            </x-admin.panel>
 
-            <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-                <input type="hidden" name="is_active" value="0">
-                <label class="flex items-center gap-2"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $produk->is_active)) class="size-4 accent-[#F6C945]"> Aktif (tampil di katalog)</label>
-                <input type="hidden" name="is_unggulan" value="0">
-                <label class="flex items-center gap-2"><input type="checkbox" name="is_unggulan" value="1" @checked(old('is_unggulan', $produk->is_unggulan)) class="size-4 accent-[#F6C945]"> Produk unggulan (beranda)</label>
-            </div>
-
-            <div class="flex gap-3">
-                <x-button type="submit">Simpan</x-button>
+            <div class="flex flex-col-reverse gap-3 sm:flex-row">
                 <x-button :href="route('admin.produk.index')" varian="garis">Batal</x-button>
+                <x-button type="submit">Simpan</x-button>
             </div>
         </form>
     @endif

@@ -12,45 +12,47 @@
         } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen items-center justify-center bg-latar px-4">
+<body class="admin-ui flex min-h-screen items-center justify-center bg-latar px-4 py-10 text-teks">
     <main class="w-full max-w-sm">
-        <img src="{{ asset('images/logo-toko-10.png') }}" alt="Logo Toko Sepuluh" class="mx-auto h-24 w-24">
+        <div class="flex items-center justify-center gap-3">
+            <img src="{{ asset('images/logo-toko-10.png') }}" alt="Logo Toko Sepuluh" class="size-12 rounded-xl">
+            <div class="leading-tight">
+                <p class="text-lg font-semibold">Toko Sepuluh</p>
+                <p class="text-sm text-teks-lemah">Panel Admin</p>
+            </div>
+        </div>
 
         <form method="POST" action="{{ route('login.store') }}" x-data="{ lihat: false }"
-              class="mt-6 rounded-2xl border border-garis bg-kartu p-6 shadow-sm">
+              class="mt-6 rounded-xl border border-garis bg-kartu p-6 shadow-[0_1px_3px_rgba(16,24,16,0.06)]">
             @csrf
-            <h1 class="text-lg font-extrabold">Login Admin Toko 10</h1>
+            <h1 class="text-lg font-semibold">Login Admin Toko 10</h1>
+            <p class="mt-1 text-sm text-teks-lemah">Khusus pemilik dan pengelola toko.</p>
 
             @error('login')
-                <p role="alert" class="mt-4 rounded-lg bg-red-100 px-3 py-2 text-sm text-red-800 dark:bg-red-900/40 dark:text-red-300">{{ $message }}</p>
+                <p role="alert" class="mt-4 rounded-lg border border-bahaya/30 bg-bahaya-lembut px-3 py-2 text-sm text-bahaya">{{ $message }}</p>
             @enderror
             @error('password')
-                <p role="alert" class="mt-4 rounded-lg bg-red-100 px-3 py-2 text-sm text-red-800 dark:bg-red-900/40 dark:text-red-300">{{ $message }}</p>
+                <p role="alert" class="mt-4 rounded-lg border border-bahaya/30 bg-bahaya-lembut px-3 py-2 text-sm text-bahaya">{{ $message }}</p>
             @enderror
 
-            <label for="login" class="mt-4 block text-sm font-semibold">Email atau Username</label>
-            <input id="login" type="text" name="login" value="{{ old('login') }}" required autofocus autocomplete="username"
-                   class="mt-1 w-full rounded-lg border border-garis bg-latar px-3 py-2 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sun">
+            <label for="login" class="admin-label mt-5">Email atau username</label>
+            <input id="login" type="text" name="login" value="{{ old('login') }}" required autofocus autocomplete="username" class="admin-input">
 
-            <label for="password" class="mt-4 block text-sm font-semibold">Password</label>
-            <div class="relative mt-1">
-                <input id="password" :type="lihat ? 'text' : 'password'" name="password" required autocomplete="current-password"
-                       class="w-full rounded-lg border border-garis bg-latar py-2 pl-3 pr-28 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sun">
-                <button type="button" @click="lihat = !lihat" x-text="lihat ? 'Sembunyikan' : 'Lihat'"
-                        class="absolute inset-y-0 right-3 text-xs font-semibold hover:underline">Lihat</button>
+            <label for="password" class="admin-label mt-4">Password</label>
+            <div class="relative">
+                <input id="password" :type="lihat ? 'text' : 'password'" type="password" name="password" required autocomplete="current-password" class="admin-input pr-28">
+                <button type="button" @click="lihat = !lihat" x-text="lihat ? 'Sembunyikan' : 'Lihat'" :aria-pressed="lihat.toString()"
+                        class="absolute inset-y-0 right-1 my-1 rounded-md px-3 text-xs font-semibold text-teks-lemah hover:bg-latar hover:text-teks focus:outline-none focus-visible:ring-2 focus-visible:ring-fokus">Lihat</button>
             </div>
 
             <label class="mt-4 flex items-center gap-2 text-sm">
-                <input type="checkbox" name="ingat_saya" class="size-4 accent-amber-500"> Ingat saya
+                <input type="checkbox" name="ingat_saya" class="admin-cek"> Ingat saya
             </label>
 
-            <button type="submit"
-                    class="mt-5 w-full rounded-lg bg-sun px-4 py-2.5 font-bold text-ink hover:bg-sun/85 focus:outline-none focus:ring-2 focus:ring-sun focus:ring-offset-2 focus:ring-offset-kartu">
-                Login
-            </button>
+            <x-button type="submit" class="mt-5 w-full">Login</x-button>
         </form>
     </main>
 </body>
