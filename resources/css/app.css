@@ -8,6 +8,7 @@
 @import './token.css';
 @import './dasar.css';
 @import './komponen.css';
+@import './gerak.css';
 @import './lama.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

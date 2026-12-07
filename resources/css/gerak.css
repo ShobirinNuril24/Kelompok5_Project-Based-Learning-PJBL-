@@ -1,0 +1,41 @@
+/* ==========================================================================
+   gerak.css (R3.3) — gerak halaman pelanggan.
+   Prinsip: (1) tidak ada animasi yang berjalan terus sendiri (WCAG 2.2.2);
+   (2) semua gerak mati bila pengguna meminta gerak dikurangi;
+   (3) tanpa dukungan peramban, konten tampil statis, tidak pernah tersembunyi.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+    /* Muncul saat digulir (scroll-driven, tanpa JavaScript). fill "backwards": setelah selesai,
+       elemen kembali ke gayanya sendiri sehingga efek hover (translate/scale) tetap bekerja. */
+    @supports (animation-timeline: view()) {
+        .muncul {
+            animation: muncul-naik linear backwards;
+            animation-timeline: view();
+            animation-range: entry 0% entry 55%;
+        }
+        .geser-pita {
+            animation: geser-pita linear both;
+            animation-timeline: view();
+            animation-range: cover 0% cover 100%;
+        }
+    }
+
+    /* Label harga di hero: masuk satu kali saat halaman dibuka */
+    .masuk-label {
+        animation: masuk-label .7s cubic-bezier(.2, .8, .2, 1) backwards;
+        animation-delay: var(--tunda, .4s);
+    }
+}
+
+@keyframes muncul-naik {
+    from { opacity: 0; translate: 0 40px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+@keyframes geser-pita {
+    from { translate: 4% 0; }
+    to   { translate: -22% 0; }
+}
+@keyframes masuk-label {
+    from { opacity: 0; translate: 0 18px; scale: .9; }
+    to   { opacity: 1; translate: 0 0; scale: 1; }
+}

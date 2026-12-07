@@ -2,13 +2,13 @@
 
 {{-- Kartu produk (R3, menggantikan papan harga bertitik). Seluruh kartu dapat diklik lewat tautan nama (after:inset-0);
      form "Tambah" berada di atasnya (z-10) dan tetap POST biasa ke keranjang.store. Produk habis memakai warna token, bukan opasitas. --}}
-<article class="kartu-produk group relative flex flex-col overflow-hidden rounded-2xl border border-garis bg-kartu transition-[border-color,box-shadow] duration-200 hover:border-garis-tegas hover:shadow-kartu">
+<article class="kartu-produk muncul group relative flex flex-col overflow-hidden rounded-3xl border border-garis bg-kartu transition-[translate,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:border-garis-tegas hover:shadow-[0_28px_50px_-24px_rgb(23_77_53/.45)]">
     <div class="relative">
         <x-media-produk :produk="$produk" class="aspect-square sm:aspect-[4/3]" />
         @if (! $produk->tersedia)
             <x-badge warna="bahaya" class="status-besar absolute top-3 left-3">Habis</x-badge>
         @elseif ($produk->is_unggulan)
-            <span class="absolute top-3 left-3 rounded-full bg-sorot px-3 py-1 text-sm font-bold text-sorot-teks shadow-sm">Pilihan toko</span>
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-sorot px-3 py-1 text-sm font-bold text-sorot-teks shadow-[0_6px_14px_-6px_rgb(0_0_0/.35)]"><svg class="size-3.5" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c1 6 5 11 12 12-7 1-11 6-12 12-1-6-5-11-12-12 7-1 11-6 12-12z"/></svg>Pilihan toko</span>
         @endif
     </div>
 
@@ -27,7 +27,7 @@
                 <span class="font-semibold text-bahaya">Habis</span>
             @endif
         </p>
-        <p @class(['harga-produk mt-auto pt-4 font-display text-[22px] leading-none font-bold tabular-nums sm:text-2xl', 'text-teks' => $produk->tersedia, 'text-teks-lemah' => ! $produk->tersedia])>@rupiah($produk->harga)</p>
+        <p @class(['harga-produk mt-auto pt-4 font-display text-2xl leading-none font-extrabold tracking-[-0.02em] tabular-nums sm:text-[28px]', 'text-teks' => $produk->tersedia, 'text-teks-lemah' => ! $produk->tersedia])>@rupiah($produk->harga)</p>
 
         <form method="POST" action="{{ route('keranjang.store') }}" class="relative z-10 mt-4">
             @csrf
