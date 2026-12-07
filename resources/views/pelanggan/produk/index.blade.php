@@ -8,48 +8,55 @@
         $cari = request('q');
     @endphp
 
-    {{-- Kepala halaman --}}
-    <section class="border-b border-garis bg-perhatian/60">
-        <x-container class="py-8 md:py-10">
-            <p class="toko-eyebrow">{{ $aktif ? 'Kategori' : 'Katalog' }}</p>
-            <h1 class="toko-judul mt-1 text-3xl md:text-[42px] md:leading-tight">{{ $aktif?->nama_kategori ?? 'Semua produk' }}</h1>
-            <p class="mt-2 text-teks-lemah" aria-live="polite">
+    {{-- Kepala halaman: kategori terpilih tampil sebagai sampul hutan, "Semua produk" tetap di atas kertas.
+         Di dalam blok hutan warna teks dan tautan berbalik otomatis lewat token. --}}
+    <section @class(['relative overflow-hidden', 'sampul-kategori blok-hutan blok-tua' => $aktif, 'border-b border-garis' => ! $aktif])>
+        @if ($aktif)
+            <x-ikon-kategori :nama="$aktif->nama_kategori" polos ukuran="pointer-events-none absolute -right-10 -top-10 size-72 text-white/[0.07] [stroke-width:1] md:-right-6 md:size-[26rem]" />
+        @endif
+        <x-container class="relative py-10 md:py-14">
+            <h1 class="toko-judul text-5xl md:text-7xl">{{ $aktif?->nama_kategori ?? 'Semua produk' }}</h1>
+            <p class="mt-3 text-lg text-teks-lemah" aria-live="polite">
                 @if ($cari)
                     {{ $produk->total() }} produk cocok dengan “<b class="text-teks">{{ $cari }}</b>”.
-                    <a href="{{ route('produk.index', array_filter(['kategori' => request('kategori')])) }}" class="font-semibold text-aksen-tulisan underline">Hapus pencarian</a>
+                    <a href="{{ route('produk.index', array_filter(['kategori' => request('kategori')])) }}" class="tautan">Hapus pencarian</a>
                 @else
                     {{ $produk->total() }} produk tersedia untuk dipesan.
                 @endif
             </p>
+        </x-container>
+    </section>
 
-            {{-- Filter kategori: bergulir ke samping di HP --}}
-            <nav class="-mx-4 mt-6 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" aria-label="Filter kategori">
-                <div class="flex gap-2 sm:flex-wrap">
-                    <a href="{{ route('produk.index', array_filter(['q' => $cari])) }}" class="toko-chip" @if (! request('kategori')) aria-current="page" @endif>Semua</a>
+    <x-container class="py-8 md:py-12">
+        <div class="grid gap-6 lg:grid-cols-12 lg:gap-14">
+            {{-- Filter kategori: tab bergulir di HP, daftar tegak di layar lebar --}}
+            <nav class="filter-kategori -mx-4 overflow-x-auto border-b border-garis px-4 sm:-mx-6 sm:px-6 lg:sticky lg:top-40 lg:col-span-3 lg:mx-0 lg:self-start lg:overflow-visible lg:border-b-0 lg:px-0" aria-label="Filter kategori">
+                <div class="flex gap-6 lg:flex-col lg:gap-0">
+                    <a href="{{ route('produk.index', array_filter(['q' => $cari])) }}" @if (! request('kategori')) aria-current="page" @endif>Semua</a>
                     @foreach ($kategori as $k)
-                        <a href="{{ route('produk.index', array_filter(['kategori' => $k->slug, 'q' => $cari])) }}" class="toko-chip"
+                        <a href="{{ route('produk.index', array_filter(['kategori' => $k->slug, 'q' => $cari])) }}"
                            @if (request('kategori') === $k->slug) aria-current="page" @endif>{{ $k->nama_kategori }}</a>
                     @endforeach
                 </div>
             </nav>
-        </x-container>
-    </section>
 
-    <x-container class="py-8 md:py-10">
-        @if ($produk->isEmpty())
-            <div class="mx-auto max-w-lg rounded-3xl border border-dashed border-garis bg-kartu p-10 text-center">
-                <span class="mx-auto grid size-16 place-items-center rounded-full bg-aksen-lembut text-aksen-tulisan"><x-icon nama="search" ukuran="size-7" /></span>
-                <p class="toko-judul mt-4 text-2xl">Produk tidak ditemukan</p>
-                <p class="mt-1 text-teks-lemah">Coba kata kunci atau kategori lain.</p>
-                <x-button :href="route('produk.index')" varian="garis" ukuran="besar" class="mt-6">Tampilkan semua produk</x-button>
+            <div class="min-w-0 lg:col-span-9">
+                @if ($produk->isEmpty())
+                    <div class="border-2 border-dashed border-garis-tegas px-6 py-14 text-center md:py-20">
+                        <p class="toko-judul text-3xl md:text-4xl">Produk tidak ditemukan</p>
+                        <p class="mx-auto mt-3 max-w-sm text-lg text-teks-lemah">Coba kata kunci atau kategori lain.</p>
+                        <x-tombol :href="route('produk.index')" varian="garis" ukuran="besar" class="mt-7">Tampilkan semua produk</x-tombol>
+                    </div>
+                @else
+                    <h2 class="sr-only">Daftar produk</h2>
+                    <div class="border-t-2 border-teks">
+                        @foreach ($produk as $p)
+                            <x-baris-produk :produk="$p" />
+                        @endforeach
+                    </div>
+                    <div class="mt-8">{{ $produk->links('partials.paginasi') }}</div>
+                @endif
             </div>
-        @else
-            <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
-                @foreach ($produk as $p)
-                    <x-kartu-produk :produk="$p" />
-                @endforeach
-            </div>
-            <div class="mt-10">{{ $produk->links() }}</div>
-        @endif
+        </div>
     </x-container>
 @endsection

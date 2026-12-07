@@ -4,64 +4,64 @@
 
 @section('konten')
     <x-container class="py-6 md:py-10">
-        <nav class="flex flex-wrap items-center gap-2 text-sm text-teks-lemah" aria-label="Breadcrumb">
-            <a href="{{ route('beranda') }}" class="hover:text-teks hover:underline">Beranda</a> <span aria-hidden="true">/</span>
-            <a href="{{ route('produk.index') }}" class="hover:text-teks hover:underline">Produk</a> <span aria-hidden="true">/</span>
-            <a href="{{ route('produk.index', ['kategori' => $produk->category->slug]) }}" class="hover:text-teks hover:underline">{{ $produk->category->nama_kategori }}</a>
+        <nav class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-teks-lemah" aria-label="Breadcrumb">
+            <a href="{{ route('beranda') }}" class="inline-flex min-h-8 items-center underline-offset-4 hover:text-teks hover:underline">Beranda</a> <span aria-hidden="true">/</span>
+            <a href="{{ route('produk.index') }}" class="inline-flex min-h-8 items-center underline-offset-4 hover:text-teks hover:underline">Produk</a> <span aria-hidden="true">/</span>
+            <a href="{{ route('produk.index', ['kategori' => $produk->category->slug]) }}" class="inline-flex min-h-8 items-center underline-offset-4 hover:text-teks hover:underline">{{ $produk->category->nama_kategori }}</a>
         </nav>
 
-        <div class="mt-5 grid gap-8 md:grid-cols-2 lg:gap-14">
-            <div class="relative overflow-hidden rounded-3xl border border-garis bg-perhatian">
-                <x-gambar-produk :produk="$produk" class="aspect-square !bg-transparent" />
-                @unless ($produk->tersedia)
-                    <span class="absolute left-4 top-4 rounded-full bg-burgundy px-4 py-1.5 text-sm font-bold text-white">Sedang habis</span>
-                @endunless
+        <div class="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-16">
+            {{-- Foto produk, atau label kemasan bila belum ada foto --}}
+            <div class="lg:col-span-5">
+                <div class="relative bg-kertas p-2.5 shadow-[0_34px_50px_-36px_rgba(23,77,53,0.55)] outline outline-1 outline-offset-[7px] outline-garis-tegas/50 sm:p-3">
+                    <x-foto :produk="$produk" besar class="aspect-[4/5]" />
+                    @unless ($produk->tersedia)
+                        <x-cap warna="bahaya" class="absolute left-6 top-6 bg-kertas px-3 py-1 text-base sm:left-7 sm:top-7">Sedang habis</x-cap>
+                    @endunless
+                </div>
             </div>
 
-            <div class="flex flex-col">
-                <p class="toko-eyebrow">{{ $produk->category->nama_kategori }}</p>
-                <h1 class="toko-judul mt-2 text-3xl leading-tight md:text-[44px]">{{ $produk->nama_produk }}</h1>
+            <div class="flex flex-col lg:col-span-7">
+                <h1 class="toko-judul text-4xl md:text-6xl">{{ $produk->nama_produk }}</h1>
 
-                <p class="mt-5 flex flex-wrap items-baseline gap-x-2">
-                    <span class="text-4xl font-extrabold tabular-nums">@rupiah($produk->harga)</span>
+                <div class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-y border-garis py-5">
+                    <x-harga :nilai="$produk->harga" class="text-[52px] leading-none text-aksen-tulisan md:text-6xl" />
                     <span class="text-lg text-teks-lemah">/ {{ $produk->satuan }}</span>
-                </p>
-                <p class="mt-3">
+                </div>
+
+                <p class="mt-4 flex flex-wrap items-center gap-3">
                     @if ($produk->tersedia)
-                        <span class="inline-flex items-center gap-2 rounded-full bg-aksen-lembut px-3 py-1 text-sm font-bold text-aksen-tulisan"><x-icon nama="check" ukuran="size-4" /> Tersedia</span>
+                        <span class="inline-flex items-center gap-2 text-lg font-bold text-aksen-tulisan"><span class="size-2.5 rounded-full bg-hijau-segar" aria-hidden="true"></span>Tersedia</span>
                     @else
-                        <span class="inline-flex items-center gap-2 rounded-full bg-bahaya-lembut px-3 py-1 text-sm font-bold text-bahaya"><x-icon nama="alert" ukuran="size-4" /> Habis</span>
+                        <x-cap warna="bahaya">Habis</x-cap>
                     @endif
                 </p>
 
                 @if ($produk->deskripsi)
-                    <p class="mt-5 text-lg text-teks-lemah">{{ $produk->deskripsi }}</p>
+                    <p class="mt-5 max-w-prose text-lg leading-relaxed text-teks-lemah">{{ $produk->deskripsi }}</p>
                 @endif
 
-                <form method="POST" action="{{ route('keranjang.store') }}" class="mt-8 rounded-2xl border border-garis bg-kartu p-5"
+                <form method="POST" action="{{ route('keranjang.store') }}" class="mt-8 border-t-2 border-teks pt-6"
                       x-data="{ n: 1, maks: {{ \App\Models\Product::MAKS_JUMLAH }} }">
                     @csrf
                     <input type="hidden" name="produk_id" value="{{ $produk->id }}">
                     <label for="jumlah" class="toko-label">Jumlah</label>
                     <div class="flex flex-wrap items-stretch gap-3">
-                        <div class="flex items-stretch overflow-hidden rounded-xl border border-garis bg-kartu">
-                            <button type="button" @click="n = Math.max(1, (+n || 1) - 1)" aria-label="Kurangi jumlah" @disabled(! $produk->tersedia)
-                                    class="grid w-12 place-items-center hover:bg-aksen-lembut focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fokus disabled:opacity-40"><x-icon nama="minus" /></button>
-                            <input id="jumlah" type="number" name="jumlah" min="1" max="{{ \App\Models\Product::MAKS_JUMLAH }}" value="1" x-model="n" @disabled(! $produk->tersedia)
-                                   class="min-h-12 w-16 border-x border-garis bg-transparent text-center text-lg font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-inset focus:ring-fokus [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
-                            <button type="button" @click="n = Math.min(maks, (+n || 0) + 1)" aria-label="Tambah jumlah" @disabled(! $produk->tersedia)
-                                    class="grid w-12 place-items-center hover:bg-aksen-lembut focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fokus disabled:opacity-40"><x-icon nama="plus" /></button>
+                        <div class="stepper">
+                            <button type="button" @click="n = Math.max(1, (+n || 1) - 1)" aria-label="Kurangi jumlah" @disabled(! $produk->tersedia)><x-icon nama="minus" /></button>
+                            <input id="jumlah" type="number" name="jumlah" min="1" max="{{ \App\Models\Product::MAKS_JUMLAH }}" value="1" x-model="n" @disabled(! $produk->tersedia)>
+                            <button type="button" @click="n = Math.min(maks, (+n || 0) + 1)" aria-label="Tambah jumlah" @disabled(! $produk->tersedia)><x-icon nama="plus" /></button>
                         </div>
-                        <x-button type="submit" ukuran="besar" class="flex-1 sm:flex-none" :disabled="! $produk->tersedia">
+                        <x-tombol type="submit" ukuran="besar" class="w-full sm:w-auto sm:min-w-64" :disabled="! $produk->tersedia">
                             <x-icon nama="cart" ukuran="size-5" /> {{ $produk->tersedia ? 'Tambah ke Keranjang' : 'Sedang Habis' }}
-                        </x-button>
+                        </x-tombol>
                     </div>
                 </form>
 
-                <ul class="mt-6 space-y-3 text-teks-lemah">
-                    <li class="flex gap-3"><x-icon nama="store" ukuran="size-5 mt-0.5 shrink-0 text-aksen-tulisan" /> Ambil di toko, {{ $toko->alamat_toko }}</li>
-                    <li class="flex gap-3"><x-icon nama="truck" ukuran="size-5 mt-0.5 shrink-0 text-aksen-tulisan" /> Bisa diantar; gratis ongkir untuk belanja mulai @rupiah(\App\Models\Order::gratisOngkirMinimal())</li>
-                    <li class="flex gap-3"><x-icon nama="shield" ukuran="size-5 mt-0.5 shrink-0 text-aksen-tulisan" /> Harga diperiksa ulang oleh sistem saat pesanan dikirim</li>
+                <ul class="mt-8 divide-y divide-garis border-y border-garis text-[17px]">
+                    <li class="flex gap-4 py-4"><x-icon nama="store" ukuran="size-6 mt-0.5 shrink-0 text-aksen-tulisan [stroke-width:1.5]" /> <span>Ambil di toko, {{ $toko->alamat_toko }}</span></li>
+                    <li class="flex gap-4 py-4"><x-icon nama="truck" ukuran="size-6 mt-0.5 shrink-0 text-aksen-tulisan [stroke-width:1.5]" /> <span>Bisa diantar; gratis ongkir untuk belanja mulai @rupiah(\App\Models\Order::gratisOngkirMinimal())</span></li>
+                    <li class="flex gap-4 py-4"><x-icon nama="shield" ukuran="size-6 mt-0.5 shrink-0 text-aksen-tulisan [stroke-width:1.5]" /> <span>Harga diperiksa ulang oleh sistem saat pesanan dikirim</span></li>
                 </ul>
             </div>
         </div>
