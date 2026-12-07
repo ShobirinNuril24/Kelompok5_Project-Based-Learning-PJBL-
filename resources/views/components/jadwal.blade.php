@@ -25,7 +25,7 @@
 
 <dl {{ $attributes }}>
     @foreach ($kelompok as $k)
-        <div class="pos">
+        <div class="flex items-baseline justify-between gap-4">
             <dt class="{{ $labelClass }}">{{ $k['jumlah'] === 7 ? 'Setiap hari' : ($k['jumlah'] === 1 ? $k['dari'] : $k['dari'].'–'.$k['sampai']) }}</dt>
             <dd class="{{ $nilaiClass }}">{{ $k['nilai'] }}</dd>
         </div>

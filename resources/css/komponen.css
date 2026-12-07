@@ -55,3 +55,46 @@
     .admin-tabel tbody tr:last-child td { @apply border-b-0; }
     .admin-tabel tbody tr { @apply transition-colors hover:bg-latar; }
 }
+
+/* R2–R3 (7 Des 2026): komponen halaman pelanggan "Pasar Modern" */
+@layer components {
+    /* Skala judul: Bricolage Grotesque, tegas, rapat */
+    .judul-1 { @apply font-display text-[38px] leading-[1.04] font-bold tracking-[-0.03em] text-balance sm:text-5xl lg:text-[56px]; }
+    .judul-2 { @apply font-display text-[28px] leading-[1.1] font-bold tracking-[-0.025em] text-balance md:text-[40px]; }
+    .judul-3 { @apply font-display text-xl leading-tight font-bold tracking-[-0.015em] md:text-2xl; }
+    .label-atas { @apply text-sm font-bold tracking-[0.08em] uppercase; }
+
+    /* Area berwarna gelap (bilah info, hero, footer): token dibalik di dalamnya,
+       jadi tombol, garis, tautan, dan teks lemah otomatis benar tanpa kelas tambahan. */
+    .area-gelap, .area-merek {
+        --teks: #FFF5DF; --teks-lemah: #C9DACF; --garis: rgb(255 245 223 / .18); --garis-tegas: rgb(255 245 223 / .55);
+        --aksen: var(--sorot); --aksen-hover: var(--sorot-hover); --aksen-teks: #12301F; --aksen-lembut: rgb(255 245 223 / .1);
+        --aksen-tulisan: var(--sorot); --fokus: var(--sorot); --kartu: rgb(255 245 223 / .07); --netral-lembut: rgb(255 245 223 / .12);
+        --bahaya: #FFB4A8; --bahaya-lembut: rgb(125 41 41 / .45);
+        color: var(--teks);
+    }
+    .area-gelap { background: var(--area-gelap); --latar: var(--area-gelap); }
+    .area-merek { background: var(--area-merek); --latar: var(--area-merek); }
+
+    /* Chip filter (kategori): target 44 px, aktif = isi hijau */
+    .chip {
+        @apply inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border-[1.5px] border-garis bg-kartu px-4 text-[15px] font-semibold whitespace-nowrap text-teks
+               transition-colors hover:border-garis-tegas focus:outline-none focus-visible:ring-[3px] focus-visible:ring-fokus;
+    }
+    .chip[aria-current] { @apply border-aksen bg-aksen text-aksen-teks; }
+
+    /* Penghitung jumlah (detail produk, keranjang): tombol 48 px */
+    .stepper { @apply inline-flex items-stretch overflow-hidden rounded-xl border-[1.5px] border-garis-tegas bg-kartu; }
+    .stepper > button { @apply grid w-12 place-items-center text-teks transition-colors hover:bg-netral-lembut focus:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-fokus disabled:cursor-not-allowed disabled:text-teks-lemah disabled:hover:bg-transparent; }
+    .stepper > input {
+        @apply min-h-12 w-14 border-x-[1.5px] border-garis bg-transparent text-center text-lg font-bold tabular-nums text-teks focus:outline-none focus:ring-[3px] focus:ring-inset focus:ring-fokus;
+        appearance: textfield;
+    }
+    .stepper > input::-webkit-inner-spin-button, .stepper > input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+    /* Isian pencarian di kepala situs */
+    .isian-cari {
+        @apply min-h-12 w-full rounded-xl border-[1.5px] border-garis-tegas bg-kartu py-2.5 pr-4 pl-12 text-base text-teks transition-colors placeholder:text-teks-lemah
+               focus:border-fokus focus:outline-none focus:ring-[3px] focus:ring-fokus/25;
+    }
+}

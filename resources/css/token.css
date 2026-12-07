@@ -50,6 +50,8 @@
     --info: #1F5F7A;     --info-lembut: #E6F0F4;
     --netral-lembut: #EEEDE8;
     --perhatian: #FFF5DF;      /* nama lama untuk peringatan-lembut, masih dipakai view */
+    --area-merek: #174D35;     /* blok hijau merek (hero) */
+    --area-gelap: #0F3A27;     /* bilah info dan footer */
 
     /* Lama (S7, dipakai lama.css): dihapus bertahap di R2–R4 */
     --kertas: #FFFEFA;
@@ -84,6 +86,8 @@
     --info: #7CC0DA;     --info-lembut: #172B33;
     --netral-lembut: #262B27;
     --perhatian: #332B17;
+    --area-merek: #143F2C;
+    --area-gelap: #0B2419;
 
     --kertas: #1B201C;
     --titik: #5D675E;

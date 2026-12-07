@@ -19,13 +19,6 @@
     .toko-pilihan {
         @apply flex cursor-pointer items-start gap-3 rounded-md border border-garis-tegas bg-kertas p-4 transition-colors hover:border-aksen-tulisan has-[:checked]:border-aksen-tulisan has-[:checked]:bg-aksen-lembut has-[:checked]:shadow-[inset_0_0_0_1px_var(--aksen-tulisan)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-fokus;
     }
-    .stepper { @apply inline-flex items-stretch overflow-hidden rounded-md border border-garis-tegas bg-kertas; }
-    .stepper > button { @apply grid w-11 place-items-center text-teks transition-colors hover:bg-aksen-lembut focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fokus disabled:opacity-40; }
-    .stepper > input {
-        @apply min-h-11 w-14 border-x border-garis-tegas bg-transparent text-center text-base font-bold tabular-nums text-teks focus:outline-none focus:ring-2 focus:ring-inset focus:ring-fokus;
-        appearance: textfield;
-    }
-    .stepper > input::-webkit-inner-spin-button, .stepper > input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 
     /* Tab: dipakai untuk menu utama dan filter kategori (garis emas di bawah yang aktif) */
     .tab { @apply relative inline-flex min-h-11 shrink-0 items-center text-[15px] font-semibold text-teks-lemah transition-colors hover:text-teks focus:outline-none focus-visible:ring-2 focus-visible:ring-fokus; }

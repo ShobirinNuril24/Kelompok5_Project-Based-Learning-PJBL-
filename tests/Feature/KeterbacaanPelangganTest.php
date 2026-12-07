@@ -200,11 +200,21 @@ class KeterbacaanPelangganTest extends TestCase
         return $hasil;
     }
 
-    public function test_satuan_dan_status_di_papan_harga_minimal_16px(): void
+    /**
+     * R3 redesain (7 Des 2026, keputusan PO D-UX-2): menggantikan test_satuan_dan_status_di_papan_harga_minimal_16px.
+     * Papan harga bertitik (.b-meta) diganti kartu produk; kontrak keterbacaan sama: baris satuan dan status
+     * di SETIAP kartu (beranda dan katalog) minimal 16 px, tidak memakai text-sm atau lebih kecil.
+     */
+    public function test_satuan_dan_status_di_kartu_produk_minimal_16px(): void
     {
-        $html = $this->get('/')->assertOk()->getContent();
-        $this->assertSame(1, preg_match('/class="b-meta ([^"]*)"/', $html, $m), 'Blok satuan dan status tidak ditemukan');
-        $this->assertStringContainsString('text-base', $m[1]);
-        $this->assertStringNotContainsString('text-sm', $m[1]);
+        foreach (['/', '/produk'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $jumlah = preg_match_all('/class="kartu-meta ([^"]*)"/', $html, $m);
+            $this->assertGreaterThan(0, $jumlah, "Baris satuan dan status kartu tidak ditemukan di {$url}");
+            foreach ($m[1] as $kelas) {
+                $this->assertStringContainsString('text-base', $kelas);
+                $this->assertDoesNotMatchRegularExpression('/(?<![\w-])text-(sm|xs)(?![\w-])/', $kelas);
+            }
+        }
     }
 }

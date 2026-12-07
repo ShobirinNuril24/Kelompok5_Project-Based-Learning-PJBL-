@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
- * S7: tampilan pelanggan (papan harga, nota, cap, paginasi).
+ * S7: tampilan pelanggan (papan harga, nota, cap, paginasi). R3 (7 Des 2026): katalog dan beranda memakai kartu produk.
  * Menguji markup dan teks yang tampil. Perhitungan, keranjang, dan checkout tetap diuji di CheckoutTest.
  */
 class TampilanPelangganTest extends TestCase
@@ -113,7 +113,8 @@ class TampilanPelangganTest extends TestCase
         $this->get('/produk?kategori=tepung')->assertOk()->assertDontSee('aria-label="Halaman produk"', false);
     }
 
-    public function test_papan_harga_produk_habis_memakai_cap_dan_tombol_nonaktif(): void
+    /** R3 (7 Des 2026): nama disesuaikan; papan harga diganti kartu produk, isi pemeriksaan tidak berubah. */
+    public function test_kartu_produk_habis_memakai_tombol_nonaktif(): void
     {
         $this->assertFalse(Product::where('slug', 'bawang-merah-500-g')->value('tersedia')); // data seeder: stok 0
 
@@ -246,7 +247,8 @@ class TampilanPelangganTest extends TestCase
     public function test_produk_habis_dibedakan_dengan_warna_token_bukan_opasitas(): void
     {
         $x = $this->xpath($this->get('/produk')->assertOk()->getContent());
-        $baris = fn (string $label) => $x->query('//article[contains(@class, "baris")][.//button[@aria-label="'.$label.'"]]')->item(0);
+        // R3 (7 Des 2026): baris papan harga diganti kartu produk; aturan warna token (bukan opasitas) tetap sama
+        $baris = fn (string $label) => $x->query('//article[contains(@class, "kartu-produk")][.//button[@aria-label="'.$label.'"]]')->item(0);
 
         $habis = $baris('Bawang Merah 500 g sedang habis');
         $ada = $baris('Tambah Beras Pandan Wangi 5 kg ke keranjang');
