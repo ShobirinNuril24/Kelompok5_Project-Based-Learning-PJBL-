@@ -60,7 +60,7 @@
             </ul>
 
             {{-- Laptop: tabel --}}
-            <div class="hidden md:block">
+            <div class="hidden overflow-x-auto md:block">
                 <table class="admin-tabel">
                     <thead>
                         <tr>
