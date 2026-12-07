@@ -3,6 +3,9 @@
     $kataCari = request()->routeIs('produk.index') ? request('q') : null;
     $kategoriCari = request()->routeIs('produk.index') ? request('kategori') : null;
     $waTanya = $toko->waUrl('Halo '.$toko->nama_toko.', saya ingin bertanya.');
+    // R3.1: kategori di kepala situs (pola Ocado/FairPrice/TOMIZ: barang ditemukan dalam satu klik). Urutan sama dengan katalog.
+    $kategoriNav = \App\Models\Category::orderBy('nama_kategori')->get(['nama_kategori', 'slug']);
+    $diKatalog = request()->routeIs('produk.index');
 @endphp
 
 {{-- Bilah info (R2): status toko, ambang gratis ongkir, dan WhatsApp. Berada di landmark bernama (aturan axe "region"). --}}
@@ -84,13 +87,26 @@
         </form>
     </x-container>
 
-    {{-- Menu laptop --}}
+    {{-- Menu laptop: kategori di kiri, halaman layanan di kanan --}}
     <nav class="hidden border-t border-garis md:block" aria-label="Menu utama">
-        <x-container class="flex items-center gap-1">
-            @foreach ($menu as [$label, $rute])
-                <a href="{{ route($rute) }}" @if (request()->routeIs($rute)) aria-current="page" @endif
-                   class="relative inline-flex min-h-12 items-center rounded-md px-3 text-base font-semibold text-teks-lemah transition-colors hover:text-teks focus:outline-none focus-visible:ring-[3px] focus-visible:ring-fokus after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-transparent aria-[current=page]:text-teks aria-[current=page]:after:bg-sorot">{{ $label }}</a>
-            @endforeach
+        <x-container class="flex items-center justify-between gap-6">
+            <div class="-mx-3 flex min-w-0 items-center overflow-x-auto">
+                <a href="{{ route('produk.index') }}" @if ($diKatalog && ! request('kategori')) aria-current="page" @endif
+                   class="relative inline-flex min-h-12 shrink-0 items-center gap-2 rounded-md px-3 text-base font-bold text-teks transition-colors hover:text-aksen-tulisan focus:outline-none focus-visible:ring-[3px] focus-visible:ring-fokus after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-transparent aria-[current=page]:after:bg-sorot">
+                    <x-icon nama="menu" ukuran="size-5" /> Semua produk
+                </a>
+                @foreach ($kategoriNav as $k)
+                    <a href="{{ route('produk.index', ['kategori' => $k->slug]) }}" @if ($diKatalog && request('kategori') === $k->slug) aria-current="page" @endif
+                       class="relative inline-flex min-h-12 shrink-0 items-center rounded-md px-3 text-base font-semibold whitespace-nowrap text-teks-lemah transition-colors hover:text-teks focus:outline-none focus-visible:ring-[3px] focus-visible:ring-fokus after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-transparent aria-[current=page]:text-teks aria-[current=page]:after:bg-sorot">{{ $k->nama_kategori }}</a>
+                @endforeach
+            </div>
+            <div class="flex shrink-0 items-center">
+                @foreach ($menu as [$label, $rute])
+                    @continue(in_array($rute, ['beranda', 'produk.index'], true))
+                    <a href="{{ route($rute) }}" @if (request()->routeIs($rute)) aria-current="page" @endif
+                       class="relative inline-flex min-h-12 items-center rounded-md px-3 text-base font-semibold whitespace-nowrap text-teks-lemah transition-colors hover:text-teks focus:outline-none focus-visible:ring-[3px] focus-visible:ring-fokus after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-transparent aria-[current=page]:text-teks aria-[current=page]:after:bg-sorot">{{ $label }}</a>
+                @endforeach
+            </div>
         </x-container>
     </nav>
 
@@ -105,6 +121,15 @@
                        'font-medium text-teks hover:bg-netral-lembut' => ! request()->routeIs($rute),
                    ])>{{ $label }}</a>
             @endforeach
+            @if ($kategoriNav->isNotEmpty())
+                <p class="label-atas mt-3 px-3 pb-1 text-teks-lemah">Kategori</p>
+                <div class="grid grid-cols-2 gap-1">
+                    @foreach ($kategoriNav as $k)
+                        <a href="{{ route('produk.index', ['kategori' => $k->slug]) }}" class="flex min-h-12 items-center rounded-lg px-3 text-base font-medium text-teks hover:bg-netral-lembut">{{ $k->nama_kategori }}</a>
+                    @endforeach
+                </div>
+                <hr class="my-2 border-garis">
+            @endif
             <button type="button" x-data="{ gelap: document.documentElement.classList.contains('dark') }"
                     @click="gelap = !gelap; document.documentElement.classList.toggle('dark', gelap); try { localStorage.tema = gelap ? 'gelap' : 'terang' } catch (e) {}"
                     class="flex min-h-12 items-center gap-3 rounded-lg px-3 text-left text-lg font-medium text-teks hover:bg-netral-lembut sm:hidden">

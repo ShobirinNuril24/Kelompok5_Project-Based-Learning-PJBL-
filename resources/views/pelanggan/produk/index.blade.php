@@ -24,7 +24,7 @@
         {{-- Kepala halaman (R3). Saat kategori dipilih tampil sebagai sampul kategori berwarna dengan ikon kategori. --}}
         <div @class(['mt-4 flex items-center gap-5', 'sampul-kategori rounded-[28px] bg-aksen-lembut p-6 md:p-8' => $aktif])>
             @if ($aktif)
-                <x-ikon-kategori :nama="$aktif->nama_kategori" class="hidden size-20 shrink-0 rounded-2xl sm:grid" ukuran="size-10" />
+                <span class="hidden size-24 shrink-0 place-items-center rounded-full bg-kartu p-3 sm:grid" aria-hidden="true"><x-ilustrasi-produk :kategori="$aktif->nama_kategori" class="size-full" /></span>
             @endif
             <div class="min-w-0">
                 <h1 class="judul-1">{{ $aktif?->nama_kategori ?? 'Semua produk' }}</h1>
@@ -44,8 +44,8 @@
             <div class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
                 <a href="{{ route('produk.index', array_filter(['q' => $cari])) }}" class="chip" @if (! request('kategori')) aria-current="page" @endif>Semua</a>
                 @foreach ($kategori as $k)
-                    <a href="{{ route('produk.index', array_filter(['kategori' => $k->slug, 'q' => $cari])) }}" class="chip"
-                       @if (request('kategori') === $k->slug) aria-current="page" @endif>{{ $k->nama_kategori }}</a>
+                    <a href="{{ route('produk.index', array_filter(['kategori' => $k->slug, 'q' => $cari])) }}" class="chip pl-2"
+                       @if (request('kategori') === $k->slug) aria-current="page" @endif><span class="grid size-8 place-items-center rounded-full bg-panggung"><x-ilustrasi-produk :kategori="$k->nama_kategori" class="size-6" /></span>{{ $k->nama_kategori }}</a>
                 @endforeach
             </div>
         </nav>
