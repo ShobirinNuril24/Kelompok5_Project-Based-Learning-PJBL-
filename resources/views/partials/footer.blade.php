@@ -36,7 +36,7 @@
                 <h2 class="font-display text-xl font-semibold text-emas">Hubungi kami</h2>
                 <address class="mt-3 not-italic">
                     <p>{{ $toko->alamat_toko }}</p>
-                    <p class="mt-2"><a href="{{ $toko->waUrl() }}" class="font-semibold underline-offset-4 hover:underline focus:outline-none focus-visible:underline">WhatsApp {{ $toko->no_whatsapp }}</a></p>
+                    <p class="mt-2"><a href="{{ $toko->waUrl() }}" class="-my-1.5 inline-block py-1.5 font-semibold underline-offset-4 hover:underline focus:outline-none focus-visible:underline">WhatsApp {{ $toko->no_whatsapp }}</a></p>
                 </address>
 
                 <h2 class="mt-8 font-display text-xl font-semibold text-emas">Jam buka</h2>
