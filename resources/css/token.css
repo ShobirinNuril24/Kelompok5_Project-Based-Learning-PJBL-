@@ -1,0 +1,141 @@
+/* Token desain Toko 10 (R1 redesain, 7 Des 2026).
+   Satu sumber warna dan font untuk pelanggan dan admin. Nama memakai PERAN (latar, kartu, teks, aksen, sukses, ...),
+   bukan nama warna, jadi mode gelap dan panel admin cukup mengganti nilai.
+   Kontras WCAG dihitung 7 Des (claude/phase10/UI_OVERHAUL_P1_AUDIT_P2_STRATEGI_2026-12-07.md §6.2):
+   teks di latar >= 4,5:1, garis-tegas (batas isian) >= 3:1, di kedua tema. */
+
+/* Mode gelap lewat kelas "dark" di <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+    /* Judul dan harga. Bila font gagal dimuat jatuh ke Plus Jakarta Sans, bukan serif. */
+    --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+    /* Palet merek as-built (keputusan PO 29 Nov). Untuk komponen, pakai token peran di bawah. */
+    --color-forest: #174D35;
+    --color-forest-tua: #0F3A27;
+    --color-hijau-segar: #319653;
+    --color-krem-hangat: #FFF5DF;
+    --color-emas: #F5C542;
+    --color-burgundy: #7D2929;
+
+    /* Bayangan: hanya dua tingkat */
+    --shadow-kartu: 0 1px 2px rgb(16 24 20 / .06), 0 10px 28px -14px rgb(16 24 20 / .22);
+    --shadow-lapis: 0 24px 56px -20px rgb(16 24 20 / .36);
+}
+
+:root {
+    --latar: #FAF8F2;          /* latar halaman pelanggan */
+    --kartu: #FFFFFF;          /* permukaan kartu, panel, isian */
+    --teks: #1F2420;
+    --teks-lemah: #5A6159;     /* 6,0:1 di latar */
+    --garis: #E5E0D3;          /* garis hias */
+    --garis-tegas: #8F8878;    /* batas isian, 3,5:1 di kartu */
+
+    --aksen: #174D35;          /* primer: aksi utama, tautan, merek. Putih di atasnya 9,8:1 */
+    --aksen-hover: #0F3A27;
+    --aksen-teks: #FFFFFF;
+    --aksen-lembut: #E8F0EB;
+    --aksen-tulisan: #174D35;
+    --sekunder: #319653;       /* hanya non-teks atau teks >= 24 px (3,7:1 dengan putih) */
+    --sorot: #F5C542;          /* aksen emas: hanya isian bertulisan gelap, tidak pernah teks di putih */
+    --sorot-hover: #FFD35C;
+    --sorot-teks: #1F2420;
+    --fokus: #174D35;
+
+    --sukses: #1B6B43;   --sukses-lembut: #E6F2EA;
+    --peringatan: #8A5300; --peringatan-lembut: #FFF5DF;
+    --bahaya: #7D2929;   --bahaya-lembut: #F7ECEC;
+    --info: #1F5F7A;     --info-lembut: #E6F0F4;
+    --netral-lembut: #EEEDE8;
+    --perhatian: #FFF5DF;      /* nama lama untuk peringatan-lembut, masih dipakai view */
+
+    /* Lama (S7, dipakai lama.css): dihapus bertahap di R2–R4 */
+    --kertas: #FFFEFA;
+    --titik: #A99C7C;
+    --blok: #174D35;
+    --blok-teks: #FFF5DF;
+    --blok-lemah: #BFD3C6;
+}
+
+.dark {
+    --latar: #121513;
+    --kartu: #1A1E1B;
+    --teks: #EEF1ED;
+    --teks-lemah: #9BA39A;
+    --garis: #2C322E;
+    --garis-tegas: #6C766E;
+
+    --aksen: #1F6B49;
+    --aksen-hover: #268257;
+    --aksen-teks: #FFFFFF;
+    --aksen-lembut: #1D3327;
+    --aksen-tulisan: #7FCB9B;
+    --sekunder: #5BB57A;
+    --sorot: #F5C542;
+    --sorot-hover: #FFD35C;
+    --sorot-teks: #1F2420;
+    --fokus: #5BB57A;
+
+    --sukses: #7FCB9B;   --sukses-lembut: #1D3327;
+    --peringatan: #E8B24A; --peringatan-lembut: #332B17;
+    --bahaya: #E28B8B;   --bahaya-lembut: #3A2222;
+    --info: #7CC0DA;     --info-lembut: #172B33;
+    --netral-lembut: #262B27;
+    --perhatian: #332B17;
+
+    --kertas: #1B201C;
+    --titik: #5D675E;
+    --blok: #0F3A27;
+    --blok-teks: #F4EEDD;
+    --blok-lemah: #A9BDB0;
+}
+
+/* Mode gelap halaman pelanggan: kontrol bawaan peramban (radio, bilah gulir) ikut digambar gelap.
+   Dibatasi ke halaman tanpa .admin-ui supaya admin tidak berubah. */
+html.dark:has(> body:not(.admin-ui)) { color-scheme: dark; }
+
+/* Panel admin: latar netral sedikit lebih dingin. Font dan token lain sama dengan pelanggan (R1: Inter dari Google Fonts dilepas). */
+.admin-ui {
+    --latar: #F6F7F4;
+    --garis: #E3E6E0;
+}
+.dark .admin-ui {
+    --latar: #121513;
+    --garis: #2C322E;
+}
+
+@theme inline {
+    --color-latar: var(--latar);
+    --color-kartu: var(--kartu);
+    --color-teks: var(--teks);
+    --color-teks-lemah: var(--teks-lemah);
+    --color-garis: var(--garis);
+    --color-garis-tegas: var(--garis-tegas);
+    --color-aksen: var(--aksen);
+    --color-aksen-hover: var(--aksen-hover);
+    --color-aksen-teks: var(--aksen-teks);
+    --color-aksen-lembut: var(--aksen-lembut);
+    --color-aksen-tulisan: var(--aksen-tulisan);
+    --color-sekunder: var(--sekunder);
+    --color-sorot: var(--sorot);
+    --color-sorot-hover: var(--sorot-hover);
+    --color-sorot-teks: var(--sorot-teks);
+    --color-fokus: var(--fokus);
+    --color-sukses: var(--sukses);
+    --color-sukses-lembut: var(--sukses-lembut);
+    --color-peringatan: var(--peringatan);
+    --color-peringatan-lembut: var(--peringatan-lembut);
+    --color-bahaya: var(--bahaya);
+    --color-bahaya-lembut: var(--bahaya-lembut);
+    --color-info: var(--info);
+    --color-info-lembut: var(--info-lembut);
+    --color-netral-lembut: var(--netral-lembut);
+    --color-perhatian: var(--perhatian);
+    --color-kertas: var(--kertas);
+    --color-titik: var(--titik);
+    --color-blok: var(--blok);
+    --color-blok-teks: var(--blok-teks);
+    --color-blok-lemah: var(--blok-lemah);
+}

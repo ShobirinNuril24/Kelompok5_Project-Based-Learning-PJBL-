@@ -1,0 +1,18 @@
+/* Gaya dasar elemen HTML (R1). */
+@layer base {
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { @apply bg-latar font-sans text-teks antialiased; }
+    [x-cloak] { display: none !important; }
+    ::selection { background: color-mix(in srgb, var(--sorot) 60%, transparent); color: inherit; }
+    :where(h1, h2, h3) { text-wrap: balance; }
+}
+
+/* Gerak singkat, dan dimatikan bila pengguna meminta (admin dan pelanggan) */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+    }
+}

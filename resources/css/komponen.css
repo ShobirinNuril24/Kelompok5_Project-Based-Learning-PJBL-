@@ -1,0 +1,57 @@
+/* Komponen sistem desain Toko 10 (R1, 7 Des 2026). Satu sumber untuk pelanggan dan admin.
+   Ukuran: target sentuh kecil 40 px (aksi tabel admin), normal 44 px, besar 48 px (pelanggan). Teks tidak di bawah 14 px. */
+@layer components {
+    /* Tautan dalam teks */
+    .tautan { @apply font-semibold text-aksen-tulisan underline decoration-1 underline-offset-4 hover:decoration-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-fokus; }
+
+    /* Tombol: <x-button> (alias <x-tombol>). Varian utama | emas | garis | bahaya | wa. */
+    .tombol {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[15px] font-bold leading-tight
+               transition-[background-color,border-color,color,box-shadow,translate] duration-150 ease-out
+               focus:outline-none focus-visible:ring-[3px] focus-visible:ring-fokus focus-visible:ring-offset-2 focus-visible:ring-offset-latar
+               active:translate-y-px disabled:cursor-not-allowed disabled:active:translate-y-0;
+    }
+    .tombol svg { flex-shrink: 0; }
+    .tombol-kecil { @apply min-h-10 rounded-[10px] px-3.5 py-2 text-sm; }
+    .tombol-besar { @apply min-h-12 px-6 py-3 text-base; }
+    .tombol-utama { @apply bg-aksen text-aksen-teks shadow-sm hover:bg-aksen-hover; }
+    .tombol-emas { @apply bg-sorot text-sorot-teks shadow-sm hover:bg-sorot-hover; }
+    /* Garis dan bahaya berlatar transparan supaya tetap benar di atas permukaan apa pun (kartu, latar, blok gelap) */
+    .tombol-garis { @apply border-[1.5px] border-garis-tegas bg-transparent text-teks hover:border-teks hover:bg-netral-lembut; }
+    .tombol-bahaya { @apply border-[1.5px] border-bahaya bg-transparent text-bahaya hover:bg-bahaya-lembut; }
+    .tombol-wa { background: #15803D; color: #FFFFFF; }   /* hijau WhatsApp, putih 5,0:1 */
+    .tombol-wa:hover { background: #166534; }
+    /* Nonaktif (mis. produk habis): rata abu-abu bertulisan jelas, bukan setengah transparan (>= 4,5:1 di kedua tema) */
+    .tombol:disabled, .tombol:disabled:hover { background: var(--garis); color: var(--teks-lemah); border-color: transparent; box-shadow: none; }
+
+    /* Status: <x-badge>. Warna selalu disertai teks; titik di depan memperkuat tanda tanpa mengandalkan warna saja. */
+    .status { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-semibold leading-tight; }
+    .status::before { content: ''; width: .5rem; height: .5rem; flex-shrink: 0; border-radius: 9999px; background: currentColor; }
+    .status-sukses { @apply bg-sukses-lembut text-sukses; }
+    .status-peringatan { @apply bg-peringatan-lembut text-peringatan; }
+    .status-bahaya { @apply bg-bahaya-lembut text-bahaya; }
+    .status-info { @apply bg-info-lembut text-info; }
+    .status-netral { @apply bg-netral-lembut text-teks-lemah; }
+    /* Halaman pelanggan memakai ukuran besar (16 px), sama dengan ketentuan S8 untuk status */
+    .status-besar { @apply px-3 py-1.5 text-base; }
+
+    /* Form, filter, dan tabel admin (dirombak di R5–R7) */
+    .admin-input {
+        @apply min-h-10 w-full rounded-lg border border-garis bg-kartu px-3 py-2 text-sm text-teks transition placeholder:text-teks-lemah focus:border-fokus focus:outline-none focus:ring-2 focus:ring-fokus/25;
+    }
+    .admin-label { @apply mb-1.5 block text-sm font-medium text-teks; }
+    .admin-bantuan { @apply mt-1.5 text-sm leading-relaxed text-teks-lemah; }
+    .admin-galat { @apply mt-1.5 text-sm text-bahaya; }
+    .admin-cek { @apply size-4 shrink-0 rounded accent-aksen; }
+    .admin-chip {
+        @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-garis bg-kartu px-3 text-sm font-medium text-teks transition hover:border-teks-lemah focus:outline-none focus-visible:ring-2 focus-visible:ring-fokus;
+    }
+    .admin-chip[aria-current] { @apply border-aksen bg-aksen text-aksen-teks hover:border-aksen; }
+    /* relative: teks sr-only (posisi absolut) di dalam sel ikut terpotong oleh pembungkus overflow-x-auto,
+       tidak melebarkan halaman (temuan R1: gulir samping 107 px di 768 px) */
+    .admin-tabel { @apply relative w-full text-left text-sm; }
+    .admin-tabel thead th { @apply border-b border-garis px-3 py-2.5 text-sm font-semibold text-teks-lemah first:pl-5 last:pr-5; }
+    .admin-tabel tbody td { @apply border-b border-garis px-3 py-3 align-middle first:pl-5 last:pr-5; }
+    .admin-tabel tbody tr:last-child td { @apply border-b-0; }
+    .admin-tabel tbody tr { @apply transition-colors hover:bg-latar; }
+}

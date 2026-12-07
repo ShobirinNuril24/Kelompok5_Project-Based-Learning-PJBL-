@@ -147,25 +147,57 @@ class KeterbacaanPelangganTest extends TestCase
         $this->assertSame(0, preg_match(self::KELAS_KECIL, 'text-[14px] text-sm text-[15px] text-xs-lebar'));
     }
 
-    public function test_css_cap_tag_dan_rp_tidak_di_bawah_14px(): void
+    /**
+     * R1 redesain (7 Des 2026, keputusan PO D-UX-2): menggantikan test_css_cap_tag_dan_rp_tidak_di_bawah_14px.
+     * Tes lama hanya memeriksa tiga aturan (.cap, .tag-pilihan, .harga .rp) di app.css. Stylesheet kini dipecah
+     * (token, dasar, komponen, lama) dan kelas cap/papan harga akan dipensiunkan, jadi kontraknya diperluas:
+     * TIDAK ADA aturan di resources/css/*.css yang mengecilkan teks di bawah 14 px, lewat @apply maupun font-size.
+     */
+    public function test_stylesheet_tidak_mengecilkan_teks_di_bawah_14px(): void
     {
-        $css = file_get_contents(resource_path('css/app.css'));
+        $berkas = glob(resource_path('css/*.css'));
+        $this->assertGreaterThanOrEqual(4, count($berkas), 'Berkas stylesheet tidak ditemukan');
 
-        $aturan = function (string $selektor) use ($css): string {
-            $this->assertSame(1, preg_match('/^\s*'.preg_quote($selektor, '/').'\s*\{(.*?)\}/ms', $css, $m), "Aturan {$selektor} tidak ditemukan");
+        foreach ($berkas as $f) {
+            $this->assertSame([], $this->ukuranKecilDiCss(file_get_contents($f)), 'Teks < 14 px di '.basename($f));
+        }
 
-            return $m[1];
-        };
+        // Kontrol negatif: pemeriksa menangkap keempat bentuk pelanggaran, dan tidak salah menangkap 14 px ke atas
+        $this->assertCount(4, $this->ukuranKecilDiCss('.a { @apply text-xs; } .b { font-size: 12px; } .c { font-size: max(.4em, 12px); } .d { font-size: .75rem; }'));
+        $this->assertSame([], $this->ukuranKecilDiCss('.a { @apply sm:text-sm; } .b { font-size: 14px; } .c { font-size: max(.4em, 14px); } .d { font-size: 1.375rem; } .e { font-size: .9em; } /* @apply text-xs; */'));
+    }
 
-        // Cap dipakai untuk status (Habis, status pesanan): minimal 16 px
-        $this->assertStringContainsString('text-base', $aturan('.cap'));
-        $this->assertDoesNotMatchRegularExpression(self::KELAS_KECIL, $aturan('.cap'));
-        // Tag "Pilihan toko": minimal 14 px
-        $this->assertStringContainsString('text-sm', $aturan('.tag-pilihan'));
-        $this->assertDoesNotMatchRegularExpression(self::KELAS_KECIL, $aturan('.tag-pilihan'));
-        // "Rp" kecil di depan harga: batas bawah 14 px
-        $this->assertSame(1, preg_match('/font-size:\s*max\([^,]+,\s*(\d+)px\)/', $aturan('.harga .rp'), $m));
-        $this->assertGreaterThanOrEqual(14, (int) $m[1]);
+    /** @return list<string> pelanggaran yang ditemukan */
+    private function ukuranKecilDiCss(string $css): array
+    {
+        $css = preg_replace('#/\*.*?\*/#s', '', $css);
+        $hasil = [];
+
+        preg_match_all('/@apply\s+([^;]+);/', $css, $m);
+        foreach ($m[1] as $kelas) {
+            if (preg_match(self::KELAS_KECIL, $kelas)) {
+                $hasil[] = '@apply '.trim(preg_replace('/\s+/', ' ', $kelas));
+            }
+        }
+
+        preg_match_all('/font-size:\s*([^;}]+)/', $css, $m);
+        foreach ($m[1] as $nilai) {
+            $nilai = trim($nilai);
+            if (preg_match('/max\([^,]+,\s*([\d.]+)px\)/', $nilai, $x)) {
+                $px = (float) $x[1];
+            } elseif (preg_match('/^([\d.]+)px$/', $nilai, $x)) {
+                $px = (float) $x[1];
+            } elseif (preg_match('/^([\d.]+)rem$/', $nilai, $x)) {
+                $px = (float) $x[1] * 16;
+            } else {
+                continue; // em, %, var(): relatif terhadap induk, tidak bisa dinilai dari stylesheet saja
+            }
+            if ($px < 14) {
+                $hasil[] = 'font-size: '.$nilai;
+            }
+        }
+
+        return $hasil;
     }
 
     public function test_satuan_dan_status_di_papan_harga_minimal_16px(): void

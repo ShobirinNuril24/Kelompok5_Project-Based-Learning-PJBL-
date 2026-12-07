@@ -13,9 +13,7 @@
         } catch (e) {}
     </script>
 
-    {{-- Inter bila ada internet; tanpa internet jatuh ke font sistem (Segoe UI di Windows) --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {{-- Font (Plus Jakarta Sans, sama dengan halaman pelanggan) dimuat dari proyek lewat app.css, tanpa Google Fonts (R1) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="admin-ui bg-latar text-teks" x-data="{ menu: false }" @keydown.escape.window="menu = false">

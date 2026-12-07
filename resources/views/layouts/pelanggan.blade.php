@@ -15,7 +15,7 @@
         } catch (e) {}
     </script>
 
-    {{-- Font (Plus Jakarta Sans dan Bodoni Moda) dimuat dari proyek sendiri lewat app.css, tanpa Google Fonts --}}
+    {{-- Font (Plus Jakarta Sans dan Bricolage Grotesque) dimuat dari proyek sendiri lewat app.css, tanpa Google Fonts --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col text-[16px] leading-relaxed">

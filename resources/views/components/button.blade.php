@@ -1,21 +1,11 @@
 @props(['href' => null, 'varian' => 'utama', 'ukuran' => 'normal'])
 
-{{-- Warna memakai token --aksen/--fokus: hijau hutan di admin (S4) dan pelanggan (S5).
-     Ukuran "besar" untuk halaman pelanggan: target sentuh 48 px, teks 16 px. --}}
+{{-- Satu komponen tombol untuk pelanggan dan admin (R1 redesain; menggantikan dua gaya lama).
+     Varian: utama | emas | garis | bahaya | wa. Ukuran: kecil (40 px, aksi tabel admin) | normal (44 px) | besar (48 px, pelanggan).
+     Gaya ada di resources/css/komponen.css (.tombol). Nonaktif memakai token warna, bukan opasitas. --}}
 @php
-    $kelas = 'inline-flex items-center justify-center gap-2 font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-fokus focus-visible:ring-offset-2 focus-visible:ring-offset-latar disabled:cursor-not-allowed disabled:opacity-50 '
-        .match ($ukuran) {
-            'kecil' => 'min-h-9 rounded-lg px-3 py-1.5 text-sm ',
-            'besar' => 'min-h-12 rounded-xl px-6 py-3 text-base ',
-            default => 'rounded-lg px-4 py-2.5 text-sm ',
-        }
-        .match ($varian) {
-            'garis' => 'border border-garis bg-kartu text-teks hover:bg-aksen-lembut',
-            'bahaya' => 'border border-garis bg-kartu text-bahaya hover:border-bahaya hover:bg-bahaya-lembut',
-            'wa' => 'bg-green-700 text-white hover:bg-green-800',
-            'emas' => 'bg-sorot text-[#1F2420] hover:brightness-95',
-            default => 'bg-aksen text-aksen-teks hover:bg-aksen-hover',
-        };
+    $varian = in_array($varian, ['utama', 'emas', 'garis', 'bahaya', 'wa'], true) ? $varian : 'utama';
+    $kelas = 'tombol tombol-'.$varian.match ($ukuran) { 'besar' => ' tombol-besar', 'kecil' => ' tombol-kecil', default => '' };
 @endphp
 
 @if ($href)

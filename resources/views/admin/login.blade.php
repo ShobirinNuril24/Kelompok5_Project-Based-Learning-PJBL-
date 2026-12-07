@@ -11,8 +11,7 @@
             }
         } catch (e) {}
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {{-- Font dimuat dari proyek lewat app.css, tanpa Google Fonts (R1) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="admin-ui flex min-h-screen items-center justify-center bg-latar px-4 py-10 text-teks">
