@@ -140,20 +140,25 @@
         </x-container>
     @endif
 
-    {{-- PITA KATEGORI (R3.3): tulisan raksasa nama kategori ASLI, hiasan saja (aria-hidden; navigasinya ada di ubin di bawah).
-         Bergeser mengikuti gulir hanya bila peramban mendukung dan gerak tidak dikurangi; selain itu diam. --}}
-    @if ($kategori->isNotEmpty())
-        <div class="mt-14 overflow-hidden py-2 md:mt-20" aria-hidden="true">
-            <div class="geser-pita flex w-max items-center gap-6 font-display text-[52px] leading-none font-extrabold tracking-[-0.045em] whitespace-nowrap text-aksen dark:text-krem-hangat md:gap-10 md:text-[104px]">
-                @foreach ([1, 2] as $_)
-                    @foreach ($kategori as $k)
-                        <span>{{ $k->nama_kategori }}</span>
-                        <svg class="size-9 shrink-0 text-sorot md:size-16" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0c1 6 5 11 12 12-7 1-11 6-12 12-1-6-5-11-12-12 7-1 11-6 12-12z"/></svg>
-                    @endforeach
-                @endforeach
+    {{-- IKLAN / PROMO: banner buatan PO (D-15), langsung di bawah hero menggantikan pita nama kategori
+         (keputusan PO 8 Des 2026: iklan tidak ditaruh di bawah halaman). Gambar dimuat segera karena dekat layar pertama. --}}
+    <x-container class="mt-10 md:mt-14">
+        <section aria-labelledby="judul-promo" class="grid items-center gap-6 overflow-hidden rounded-[32px] border border-garis bg-kartu p-4 sm:p-6 lg:grid-cols-12 lg:gap-10 lg:p-8">
+            <a href="{{ route('produk.index') }}" class="block overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-[3px] focus-visible:ring-fokus lg:col-span-6">
+                <img src="{{ asset('images/promo/gratis-ongkir-1600.jpg') }}"
+                     srcset="{{ asset('images/promo/gratis-ongkir-800.jpg') }} 800w, {{ asset('images/promo/gratis-ongkir-1600.jpg') }} 1600w"
+                     sizes="(min-width: 1024px) 600px, 100vw" width="1600" height="1195" fetchpriority="high"
+                     alt="Banner promo Toko 10: gratis ongkir untuk belanja minimal Rp50.000, khusus wilayah Pagesangan dan Sepanjang."
+                     class="h-auto w-full transition-transform duration-500 hover:scale-[1.02]">
+            </a>
+            <div class="px-2 pb-2 lg:col-span-6 lg:px-0">
+                <p class="label-atas text-aksen-tulisan">Promo</p>
+                <h2 id="judul-promo" class="judul-2 mt-3">Gratis ongkir mulai @rupiah($gratisOngkir)</h2>
+                <p class="mt-4 text-lg text-teks-lemah">Khusus wilayah Pagesangan dan Sepanjang. Belanja kebutuhan Anda, kami antar sampai ke rumah. Ongkir dihitung dari subtotal barang.</p>
+                <x-button ukuran="besar" :href="route('produk.index')" class="mt-6">Belanja sekarang</x-button>
             </div>
-        </div>
-    @endif
+        </section>
+    </x-container>
 
     {{-- KATEGORI: ubin berwarna dengan ilustrasi besar (pola grocery modern) --}}
     @if ($kategori->isNotEmpty())
@@ -254,25 +259,6 @@
             @endforeach
         </x-container>
     </section>
-
-    {{-- Slot promo: banner buatan PO (D-15) dengan penjelasan dalam teks --}}
-    <x-container class="mt-16 md:mt-24">
-        <section aria-labelledby="judul-promo" class="grid items-center gap-6 overflow-hidden rounded-[32px] border border-garis bg-kartu p-4 sm:p-6 lg:grid-cols-12 lg:gap-10 lg:p-8">
-            <a href="{{ route('produk.index') }}" class="block overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-[3px] focus-visible:ring-fokus lg:col-span-6">
-                <img src="{{ asset('images/promo/gratis-ongkir-1600.jpg') }}"
-                     srcset="{{ asset('images/promo/gratis-ongkir-800.jpg') }} 800w, {{ asset('images/promo/gratis-ongkir-1600.jpg') }} 1600w"
-                     sizes="(min-width: 1024px) 600px, 100vw" width="1600" height="1195" loading="lazy"
-                     alt="Banner promo Toko 10: gratis ongkir untuk belanja minimal Rp50.000, khusus wilayah Pagesangan dan Sepanjang."
-                     class="h-auto w-full transition-transform duration-500 hover:scale-[1.02]">
-            </a>
-            <div class="px-2 pb-2 lg:col-span-6 lg:px-0">
-                <p class="label-atas text-aksen-tulisan">Promo</p>
-                <h2 id="judul-promo" class="judul-2 mt-3">Gratis ongkir mulai @rupiah($gratisOngkir)</h2>
-                <p class="mt-4 text-lg text-teks-lemah">Khusus wilayah Pagesangan dan Sepanjang. Belanja kebutuhan Anda, kami antar sampai ke rumah. Ongkir dihitung dari subtotal barang.</p>
-                <x-button ukuran="besar" :href="route('produk.index')" class="mt-6">Belanja sekarang</x-button>
-            </div>
-        </section>
-    </x-container>
 
     {{-- CARA MEMESAN (R3.3): panel gelap dramatis, angka emas raksasa. Urutan nyata, jadi <ol>; angka besar = hiasan. --}}
     <section class="mt-16 md:mt-24" aria-labelledby="judul-cara">
