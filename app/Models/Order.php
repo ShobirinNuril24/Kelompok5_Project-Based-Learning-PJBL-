@@ -7,6 +7,7 @@ use DomainException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class Order extends Model
@@ -191,6 +192,22 @@ class Order extends Model
             'batas_bayar_at' => now()->addMinutes(StoreSetting::ambil()->batas_pembayaran_menit),
         ]);
         $this->payments()->create(['jumlah' => $this->total_harga]);
+    }
+
+    // Nominal yang harus dibayar pelanggan (Transfer/QRIS). Sumbernya tagihan yang dicatat saat pembayaran diminta
+    // (payments.jumlah), dicocokkan dengan total pesanan yang tersimpan. Bila keduanya berbeda, kembalikan null agar
+    // halaman tidak pernah menampilkan angka yang salah; admin yang memperbaiki. Tidak ada angka dari browser.
+    public function nominalTagihan(): ?int
+    {
+        $total = (int) $this->total_harga;
+        $tagihan = $this->payments()->where('status', 'Menunggu')->latest('id')->value('jumlah');
+
+        if ($tagihan === null || (int) $tagihan === $total) {
+            return $total;
+        }
+        Log::warning('Tagihan pembayaran tidak sama dengan total pesanan.', ['order' => $this->nomor_pesanan, 'tagihan' => (int) $tagihan, 'total' => $total]);
+
+        return null;
     }
 
     // Admin meminta pelanggan membayar (dipakai pesanan antar setelah ongkir pasti).

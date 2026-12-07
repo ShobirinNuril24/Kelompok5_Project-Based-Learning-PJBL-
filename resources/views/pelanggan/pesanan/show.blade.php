@@ -104,22 +104,40 @@
                 </div>
             </article>
 
-            {{-- Pembayaran Transfer/QRIS: hanya ditampilkan saat pesanan menunggu pembayaran --}}
+            {{-- Pembayaran Transfer/QRIS: hanya ditampilkan saat pesanan menunggu pembayaran.
+                 Nominal dihitung backend (Order::nominalTagihan); halaman ini tidak mengubah status pembayaran. --}}
             @if ($order->status_pesanan === 'Menunggu Pembayaran')
+                @php $nominal = $order->nominalTagihan(); @endphp
                 <section class="mt-10 border-2 border-sorot bg-perhatian p-6 sm:p-8" aria-labelledby="judul-bayar">
                     <h2 id="judul-bayar" class="toko-judul text-3xl">Selesaikan pembayaran</h2>
                     @if ($order->batas_bayar_at)
                         <p class="mt-3 flex items-center gap-2 text-lg font-bold text-burgundy dark:text-sorot"><x-icon nama="clock" ukuran="size-5 shrink-0" /> Bayar sebelum {{ $order->batas_bayar_at->format('d-m-Y H:i') }} WIB</p>
+                    @endif
+                    @if ($nominal !== null)
+                        <div class="mt-5 border-2 border-aksen bg-kartu p-5">
+                            <p class="text-[15px] text-teks-lemah">Jumlah yang harus dibayar</p>
+                            <p class="mt-1 text-4xl font-extrabold tabular-nums text-aksen-tulisan">@rupiah($nominal)</p>
+                            <p class="mt-2 text-[17px] leading-relaxed">Bayar tepat sejumlah ini agar admin mudah mencocokkan pembayaran Anda.</p>
+                            <x-tombol-salin :teks="$nominal" label="Salin nominal" />
+                        </div>
+                    @else
+                        <p class="mt-5 text-lg font-bold">Nominal pembayaran sedang diperiksa. Hubungi admin lewat WhatsApp sebelum membayar.</p>
                     @endif
                     @if ($toko->nama_bank && $toko->no_rekening)
                         <div class="mt-5 border border-dashed border-garis-tegas bg-kertas p-5">
                             <p class="text-[15px] text-teks-lemah">{{ $toko->nama_bank }}</p>
                             <p class="mt-1 break-all text-3xl font-extrabold tracking-wide tabular-nums">{{ $toko->no_rekening }}</p>
                             <p class="mt-1">a.n. {{ $toko->atas_nama_rekening }}</p>
+                            @if (preg_replace('/\D/', '', $toko->no_rekening) !== '')
+                                <x-tombol-salin :teks="preg_replace('/\D/', '', $toko->no_rekening)" label="Salin nomor rekening" />
+                            @endif
                         </div>
                     @endif
                     @if ($toko->gambar_qris)
                         <img src="{{ asset('storage/'.$toko->gambar_qris) }}" alt="Kode QRIS {{ $toko->nama_toko }}" class="mt-5 size-56 bg-white object-contain p-3 outline outline-1 outline-garis-tegas/40">
+                        @if ($nominal !== null)
+                            <p class="mt-3 text-[17px]">QRIS toko belum berisi nominal. Saat memindai, ketik <b class="tabular-nums">@rupiah($nominal)</b>.</p>
+                        @endif
                     @endif
                     @if (! ($toko->nama_bank && $toko->no_rekening) && ! $toko->gambar_qris)
                         <p class="mt-4 text-lg">Hubungi admin lewat WhatsApp untuk informasi rekening atau QRIS.</p>
