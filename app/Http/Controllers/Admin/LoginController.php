@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\CaptchaPenjumlahan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,17 +16,19 @@ class LoginController extends Controller
 {
     private const MAKS_PERCOBAAN = 5;
 
-    public function create(): View
+    // Setiap kali halaman login dibuka (termasuk setelah gagal) soal CAPTCHA diganti.
+    public function create(CaptchaPenjumlahan $captcha): View
     {
-        return view('admin.login');
+        return view('admin.login', ['soalCaptcha' => $captcha->buatSoal()]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, CaptchaPenjumlahan $captcha): RedirectResponse
     {
         $data = $request->validate([
             'login' => ['required', 'string', 'max:255'],
             'password' => ['required'],
-        ]);
+            'captcha' => ['required', 'integer'],
+        ], [], ['captcha' => 'jawaban penjumlahan']);
 
         // Batas percobaan dihitung per akun + alamat IP: 5 kali gagal, lalu terkunci 1 menit.
         $kunci = Str::lower($data['login']).'|'.$request->ip();
@@ -33,6 +36,14 @@ class LoginController extends Controller
             throw ValidationException::withMessages([
                 'login' => 'Terlalu banyak percobaan login. Coba lagi dalam '.RateLimiter::availableIn($kunci).' detik.',
             ]);
+        }
+
+        // CAPTCHA diperiksa sebelum password, jadi password tidak dicoba sama sekali bila jawaban salah.
+        // Jawaban salah ikut dihitung ke batas 5 percobaan.
+        if (! $captcha->cocok($data['captcha'])) {
+            RateLimiter::hit($kunci, 60);
+
+            return back()->withErrors(['captcha' => 'Jawaban penjumlahan salah. Silakan jawab soal yang baru.'])->onlyInput('login');
         }
 
         // Boleh login dengan email atau username.

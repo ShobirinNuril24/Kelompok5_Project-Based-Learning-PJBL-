@@ -51,6 +51,17 @@
                 <input type="checkbox" name="ingat_saya" class="admin-cek"> Ingat saya
             </label>
 
+            {{-- CAPTCHA penjumlahan: soal dibuat di server, jawabannya hanya ada di session (LoginController). --}}
+            <label for="captcha" class="admin-label mt-5">Berapa hasil {{ $soalCaptcha }}?</label>
+            <p id="captcha-bantuan" class="admin-bantuan mt-0 mb-2">Ketik hasil penjumlahan dengan angka.</p>
+            <input id="captcha" type="text" name="captcha" required inputmode="numeric" pattern="[0-9]*" maxlength="2"
+                   autocomplete="off" class="admin-input w-28 text-lg"
+                   aria-describedby="captcha-bantuan{{ $errors->has('captcha') ? ' captcha-galat' : '' }}"
+                   @error('captcha') aria-invalid="true" @enderror>
+            @error('captcha')
+                <p id="captcha-galat" role="alert" class="admin-galat font-medium">{{ $message }}</p>
+            @enderror
+
             <x-button type="submit" class="mt-5 w-full">Login</x-button>
         </form>
     </main>
