@@ -35,7 +35,18 @@
         </div>
     </x-container>
 
-    <div class="border-t border-garis">
+    {{-- R3.2: nama toko berukuran besar sebagai penutup halaman. Hiasan saja (aria-hidden); nama toko sudah tertulis di atas. --}}
+    <div class="overflow-hidden" aria-hidden="true">
+        <x-container>
+            <svg viewBox="0 0 1000 200" class="-mb-[6%] block w-full select-none" focusable="false">
+                <text x="500" y="178" text-anchor="middle" textLength="990" lengthAdjust="spacingAndGlyphs"
+                      font-size="230" font-weight="800" letter-spacing="-8" fill="#FFF5DF" fill-opacity="0.09"
+                      style="font-family: var(--font-display)">{{ $toko->nama_toko }}</text>
+            </svg>
+        </x-container>
+    </div>
+
+    <div class="relative border-t border-garis">
         <x-container class="py-5 text-sm text-teks-lemah">
             © {{ date('Y') }} {{ $toko->nama_toko }}, Pasar Pagesangan. Semua hak dilindungi.
         </x-container>

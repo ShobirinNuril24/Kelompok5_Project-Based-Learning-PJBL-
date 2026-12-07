@@ -21,17 +21,30 @@
             @endif
         </nav>
 
-        {{-- Kepala halaman (R3). Saat kategori dipilih tampil sebagai sampul kategori berwarna dengan ikon kategori. --}}
-        <div @class(['mt-4 flex items-center gap-5', 'sampul-kategori rounded-[28px] bg-aksen-lembut p-6 md:p-8' => $aktif])>
+        {{-- Kepala halaman (R3.2). Kategori dipilih: sampul berwarna sama dengan ubinnya di beranda, ilustrasi besar.
+             Semua produk: pita merek dengan deretan ilustrasi. Ilustrasi = hiasan (aria-hidden). --}}
+        @php $indeksAktif = $aktif ? $kategori->search(fn ($k) => $k->is($aktif)) : null; @endphp
+        <div @class([
+            'relative isolate mt-4 overflow-hidden rounded-[28px] px-5 py-6 sm:px-6 sm:py-8 md:rounded-[32px] md:px-10 md:py-12',
+            'sampul-kategori ubin-kategori ubin-'.($indeksAktif % 6) => $aktif,
+            'area-merek' => ! $aktif,
+        ])>
             @if ($aktif)
-                <span class="hidden size-24 shrink-0 place-items-center rounded-full bg-kartu p-3 sm:grid" aria-hidden="true"><x-ilustrasi-produk :kategori="$aktif->nama_kategori" class="size-full" /></span>
+                <x-ilustrasi-produk :kategori="$aktif->nama_kategori" class="absolute right-[-4%] bottom-[-14%] -z-10 w-36 opacity-90 sm:right-6 sm:w-48 md:right-10 md:bottom-[-10%] md:w-64" />
+            @else
+                <div class="absolute right-8 bottom-0 -z-10 hidden w-[40%] max-w-md items-end gap-1 border-b-[6px] border-forest-tua/70 md:flex" aria-hidden="true">
+                    @foreach (['Beras', 'Minyak', 'Tepung', 'Gula', 'Bumbu'] as $i)
+                        <x-ilustrasi-produk :kategori="$i" class="-mb-[3%] w-1/5" />
+                    @endforeach
+                </div>
             @endif
-            <div class="min-w-0">
-                <h1 class="judul-1">{{ $aktif?->nama_kategori ?? 'Semua produk' }}</h1>
-                <p class="mt-2 text-lg text-teks-lemah" aria-live="polite">
+            <div @class(['min-w-0 md:max-w-[55%]', 'max-w-[68%]' => $aktif])>
+                <p @class(['label-atas', 'teks-ubin-lemah' => $aktif, 'text-sorot' => ! $aktif])>{{ $aktif ? 'Kategori' : 'Katalog '.$toko->nama_toko }}</p>
+                <h1 class="judul-1 mt-2">{{ $aktif?->nama_kategori ?? 'Semua produk' }}</h1>
+                <p @class(['mt-3 text-lg', 'teks-ubin-lemah' => $aktif, 'text-teks-lemah' => ! $aktif]) aria-live="polite">
                     @if ($cari)
-                        {{ $produk->total() }} produk cocok dengan “<b class="text-teks">{{ $cari }}</b>”.
-                        <a href="{{ route('produk.index', array_filter(['kategori' => request('kategori')])) }}" class="tautan">Hapus pencarian</a>
+                        {{ $produk->total() }} produk cocok dengan “<b @class(['text-teks' => ! $aktif])>{{ $cari }}</b>”.
+                        <a href="{{ route('produk.index', array_filter(['kategori' => request('kategori')])) }}" class="font-semibold underline underline-offset-4 decoration-2 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-fokus">Hapus pencarian</a>
                     @else
                         {{ $produk->total() }} produk tersedia untuk dipesan. Harga tertera per satuan.
                     @endif

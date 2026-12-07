@@ -97,4 +97,15 @@
         @apply min-h-12 w-full rounded-xl border-[1.5px] border-garis-tegas bg-kartu py-2.5 pr-4 pl-12 text-base text-teks transition-colors placeholder:text-teks-lemah
                focus:border-fokus focus:outline-none focus:ring-[3px] focus:ring-fokus/25;
     }
+    /* Ubin kategori (R3.2): warna mengikuti urutan nama kategori, sama di beranda dan katalog.
+       Terang: latar pastel + teks gelap (kontras >= 7:1). Gelap: latar bernada sama yang redup + teks terang. */
+    .ubin-kategori { color: #1F2420; --ubin-lemah: #3E4A41; }
+    .dark .ubin-kategori { color: var(--teks); --ubin-lemah: var(--teks-lemah); }
+    .ubin-0 { background: #F5C542; } .dark .ubin-0 { background: #3B3216; }
+    .ubin-1 { background: #FFF1D6; } .dark .ubin-1 { background: #36301F; }
+    .ubin-2 { background: #DDEBE1; } .dark .ubin-2 { background: #1D3527; }
+    .ubin-3 { background: #DCEAF2; } .dark .ubin-3 { background: #1B2E38; }
+    .ubin-4 { background: #F6E0E0; } .dark .ubin-4 { background: #3A2222; }
+    .ubin-5 { background: #ECE3CF; } .dark .ubin-5 { background: #332C1E; }
+    .teks-ubin-lemah { color: var(--ubin-lemah); }
 }
