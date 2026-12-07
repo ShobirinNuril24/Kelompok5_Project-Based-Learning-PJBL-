@@ -12,7 +12,7 @@
     <div class="flex flex-1 flex-col p-4 sm:p-5">
         <p class="text-xs font-bold uppercase tracking-[0.12em] text-aksen-tulisan">{{ $produk->category->nama_kategori }}</p>
         <h3 class="mt-1.5 text-base font-bold leading-snug sm:text-[17px]">
-            <a href="{{ route('produk.show', $produk->slug) }}" class="hover:underline focus:outline-none focus-visible:underline">{{ $produk->nama_produk }}</a>
+            <a href="{{ route('produk.show', $produk->slug) }}" class="-my-1.5 inline-block py-1.5 hover:underline focus:outline-none focus-visible:underline">{{ $produk->nama_produk }}</a>
         </h3>
         <p class="mt-1 text-sm text-teks-lemah">per {{ $produk->satuan }}</p>
         <p class="mt-auto pt-3 font-display text-[22px] font-semibold lining-nums tabular-nums text-teks">@rupiah($produk->harga)</p>

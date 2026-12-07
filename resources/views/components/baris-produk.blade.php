@@ -11,7 +11,7 @@
 
     <div class="baris-isi min-w-0">
         <h3 @class(['b-nama text-[17px] font-bold leading-snug sm:text-lg', 'text-teks-lemah' => ! $produk->tersedia])>
-            <a href="{{ route('produk.show', $produk->slug) }}" class="underline-offset-4 hover:underline focus:outline-none focus-visible:underline">{{ $produk->nama_produk }}</a>
+            <a href="{{ route('produk.show', $produk->slug) }}" class="-my-1.5 inline-block py-1.5 underline-offset-4 hover:underline focus:outline-none focus-visible:underline">{{ $produk->nama_produk }}</a>
         </h3>
         {{-- Di HP: "per satuan ..... harga" satu baris, status di baris berikutnya. Di layar lebar keduanya satu baris di bawah nama. --}}
         <div class="b-meta contents text-base text-teks-lemah md:flex md:flex-wrap md:items-center md:gap-x-3 md:gap-y-1.5">

@@ -49,7 +49,7 @@
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <a href="{{ route('produk.show', $p->slug) }}" class="text-lg font-bold leading-snug underline-offset-4 hover:underline focus:outline-none focus-visible:underline">{{ $p->nama_produk }}</a>
+                                        <a href="{{ route('produk.show', $p->slug) }}" class="-my-1.5 inline-block py-1.5 text-lg font-bold leading-snug underline-offset-4 hover:underline focus:outline-none focus-visible:underline">{{ $p->nama_produk }}</a>
                                         <p class="mt-0.5 text-base tabular-nums text-teks-lemah">@rupiah($p->harga) / {{ $p->satuan }}</p>
                                     </div>
                                     <form method="POST" action="{{ route('keranjang.destroy', $p) }}" class="-mr-2 -mt-1">
