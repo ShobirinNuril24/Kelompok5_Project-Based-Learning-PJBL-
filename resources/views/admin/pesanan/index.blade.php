@@ -20,10 +20,10 @@
     <nav aria-label="Filter status" class="-mx-4 mt-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <div class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
             <a href="{{ route('admin.pesanan.index', array_filter(['q' => request('q')])) }}" class="admin-chip shrink-0" @if (! request('status')) aria-current="true" @endif>
-                Semua <span class="tabular-nums opacity-70">{{ $jumlah->sum() }}</span></a>
+                Semua <span class="tabular-nums opacity-90">{{ $jumlah->sum() }}</span></a>
             @foreach (\App\Models\Order::STATUS_PESANAN as $s)
                 <a href="{{ route('admin.pesanan.index', array_filter(['status' => $s, 'q' => request('q')])) }}" class="admin-chip shrink-0" @if (request('status') === $s) aria-current="true" @endif>
-                    {{ \App\Models\Order::label($s) }} <span class="tabular-nums opacity-70">{{ $jumlah[$s] ?? 0 }}</span></a>
+                    {{ \App\Models\Order::label($s) }} <span class="tabular-nums opacity-90">{{ $jumlah[$s] ?? 0 }}</span></a>
             @endforeach
         </div>
     </nav>

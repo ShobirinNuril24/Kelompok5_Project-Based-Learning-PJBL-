@@ -101,7 +101,7 @@ html.dark:has(> body:not(.admin-ui)) { color-scheme: dark; }
     --latar: #F7F8F6;
     --kartu: #FFFFFF;
     --teks: #202520;
-    --teks-lemah: #70766F;
+    --teks-lemah: #646A63;
     --garis: #E6E9E4;
     --aksen: #174D35;
     --aksen-hover: #0F3A27;

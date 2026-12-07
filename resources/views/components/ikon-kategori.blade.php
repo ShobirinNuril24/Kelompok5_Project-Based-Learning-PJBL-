@@ -10,7 +10,7 @@
         str_contains($kunci, 'tepung'), str_contains($kunci, 'kue') => 'cookie',
         str_contains($kunci, 'minyak') => 'droplet',
         str_contains($kunci, 'gula'), str_contains($kunci, 'garam') => 'jar',
-        str_contains($kunci, 'bumbu'), str_contains($kunci, 'sayur') => 'leaf',
+        str_contains($kunci, 'bumbu') => 'leaf',
         default => 'box',
     };
     // Tiga nada dari palet; dipilih tetap (bukan acak) berdasarkan nama supaya tidak berubah-ubah tiap muat ulang

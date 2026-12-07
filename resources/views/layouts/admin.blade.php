@@ -62,7 +62,7 @@
 
             <nav class="flex-1 overflow-y-auto px-3 py-4" aria-label="Menu admin">
                 @foreach ($grupMenu as $grup => $menuAdmin)
-                    <p class="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-teks-lemah @if (! $loop->first) pt-5 @endif">{{ $grup }}</p>
+                    <p class="px-3 pb-1.5 text-xs font-semibold uppercase tracking-wider text-teks-lemah @if (! $loop->first) pt-5 @endif">{{ $grup }}</p>
                     <ul class="space-y-0.5">
                         @foreach ($menuAdmin as [$label, $rute, $ikon, $pola])
                             @php $aktif = request()->routeIs($pola); @endphp
