@@ -1,4 +1,5 @@
-{{-- Halaman error mandiri: tanpa query database dan tanpa Vite, agar tetap tampil saat aplikasi bermasalah. --}}
+{{-- Halaman error mandiri: tanpa query database dan tanpa Vite, agar tetap tampil saat aplikasi bermasalah.
+     Font judul memakai Didone bawaan sistem lalu Georgia (font proyek tidak dipakai di sini karena berkas aset bisa saja yang bermasalah). --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,22 +9,30 @@
     <title>@yield('kode') · @yield('judul') — Toko Sepuluh</title>
     <style>
         body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #FBF7EE; color: #1F2420;
+               border-top: 10px solid #174D35; box-sizing: border-box;
                font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
-        main { max-width: 28rem; padding: 2rem 1.5rem; text-align: center; }
-        .kode { font-size: 3.5rem; font-weight: 700; color: #174D35; margin: 0; font-family: Fraunces, Georgia, serif; }
-        h1 { font-size: 1.375rem; margin: .5rem 0; }
-        p { color: #5F665E; line-height: 1.6; margin: 0 0 1.5rem; }
-        a { display: inline-block; background: #174D35; color: #FFFFFF; font-weight: 700; text-decoration: none;
-            padding: .75rem 1.25rem; border-radius: .5rem; min-height: 24px; }
-        a:focus-visible { outline: 3px solid #F5C542; outline-offset: 2px; }
+        main { max-width: 30rem; padding: 2.5rem 1.5rem 3rem; text-align: center; }
+        .segel { width: 4.5rem; height: 4.5rem; }
+        .kode { font-family: 'Bodoni Moda', 'Bodoni 72', 'Bodoni MT', Didot, Georgia, 'Times New Roman', serif; font-weight: 700;
+                font-size: 7.5rem; line-height: 1; color: #174D35; margin: 1rem 0 0; letter-spacing: -.02em; }
+        .garis { display: block; width: 4.5rem; height: 4px; background: #F5C542; margin: 1.25rem auto 1.5rem; }
+        h1 { font-family: 'Bodoni Moda', 'Bodoni 72', 'Bodoni MT', Didot, Georgia, 'Times New Roman', serif; font-weight: 700;
+             font-size: 2rem; line-height: 1.15; margin: 0 0 .75rem; }
+        p { color: #4F564E; font-size: 1.0625rem; line-height: 1.65; margin: 0 0 2rem; }
+        a.kembali { display: inline-flex; align-items: center; justify-content: center; background: #174D35; color: #FFFFFF; font-weight: 700;
+            text-decoration: none; padding: .75rem 1.5rem; border-radius: 6px; min-height: 48px; box-sizing: border-box; }
+        a.kembali:hover { background: #0F3A27; }
+        a.kembali:focus-visible { outline: 3px solid #F5C542; outline-offset: 3px; }
     </style>
 </head>
 <body>
 <main>
-    <p class="kode">@yield('kode')</p>
+    <img class="segel" src="{{ asset('images/logo-toko-10.png') }}" alt="" width="72" height="72">
+    <p class="kode" style="margin-bottom: 0">@yield('kode')</p>
+    <span class="garis" aria-hidden="true"></span>
     <h1>@yield('judul')</h1>
     <p>@yield('pesan')</p>
-    <a href="{{ url('/') }}">Kembali ke beranda</a>
+    <a class="kembali" href="{{ url('/') }}">Kembali ke beranda</a>
 </main>
 </body>
 </html>

@@ -1,67 +1,51 @@
-@php
-    $hari = ['monday' => 'Senin', 'tuesday' => 'Selasa', 'wednesday' => 'Rabu', 'thursday' => 'Kamis', 'friday' => 'Jumat', 'saturday' => 'Sabtu', 'sunday' => 'Minggu'];
-@endphp
-
-<footer class="mt-20 bg-forest-tua text-[#D9E6DD]">
-    {{-- Pita warna merek --}}
-    <div class="flex h-1.5" aria-hidden="true">
-        <span class="flex-1 bg-forest"></span><span class="flex-1 bg-hijau-segar"></span><span class="flex-1 bg-krem-hangat"></span><span class="flex-1 bg-emas"></span><span class="flex-1 bg-burgundy"></span>
-    </div>
-
-    <x-container class="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        {{-- Identitas --}}
+<footer class="blok-hutan blok-tua mt-20 border-t-4 border-sorot md:mt-28">
+    <x-container class="grid gap-12 py-14 md:py-20 lg:grid-cols-[1.15fr_1.5fr] lg:gap-20">
+        {{-- Merek --}}
         <div>
-            <div class="flex items-center gap-3">
-                <img src="{{ asset('images/logo-toko-10.png') }}" alt="" class="size-14">
-                <span class="font-display text-2xl font-semibold text-white">{{ $toko->nama_toko }}</span>
-            </div>
-            <p class="mt-4 max-w-xs">Pesan sembako dan bahan kue dari rumah, lalu ambil di toko atau minta diantarkan.</p>
+            <img src="{{ asset('images/logo-toko-10.png') }}" alt="" class="size-16">
+            <p class="mt-5 font-display text-4xl font-semibold leading-none tracking-tight text-krem-hangat sm:text-5xl">{{ $toko->nama_toko }}</p>
+            <p class="mt-5 max-w-sm text-lg text-blok-lemah">Pesan sembako dan bahan kue dari rumah, lalu ambil di toko atau minta diantarkan.</p>
+            <x-tombol varian="emas" ukuran="besar" :href="$toko->waUrl('Halo '.$toko->nama_toko.', saya ingin bertanya.')" class="mt-7">
+                <x-icon nama="whatsapp" ukuran="size-5" /> Tanya lewat WhatsApp
+            </x-tombol>
         </div>
 
-        {{-- Tautan --}}
-        <nav aria-label="Tautan footer">
-            <h2 class="text-sm font-bold uppercase tracking-[0.14em] text-emas">Tautan</h2>
-            <ul class="mt-4 space-y-1">
-                @foreach ($menu as [$label, $rute])
-                    <li><a href="{{ route($rute) }}" class="inline-flex min-h-10 items-center hover:text-white hover:underline focus:outline-none focus-visible:underline">{{ $label }}</a></li>
-                @endforeach
-            </ul>
-        </nav>
-
-        {{-- Layanan (aturan yang berlaku di sistem) --}}
-        <div>
-            <h2 class="text-sm font-bold uppercase tracking-[0.14em] text-emas">Layanan</h2>
-            <ul class="mt-4 space-y-3">
-                <li class="flex gap-3"><x-icon nama="store" ukuran="size-5 mt-0.5 shrink-0 text-emas" /> Ambil sendiri di toko</li>
-                <li class="flex gap-3"><x-icon nama="truck" ukuran="size-5 mt-0.5 shrink-0 text-emas" /> Diantar, gratis ongkir mulai @rupiah(\App\Models\Order::gratisOngkirMinimal())</li>
-                <li class="flex gap-3"><x-icon nama="shield" ukuran="size-5 mt-0.5 shrink-0 text-emas" /> Bayar tunai, transfer, atau QRIS</li>
-            </ul>
-        </div>
-
-        {{-- Kontak dan jam buka (dari pengaturan toko di database) --}}
-        <div>
-            <h2 class="text-sm font-bold uppercase tracking-[0.14em] text-emas">Hubungi Kami</h2>
-            <ul class="mt-4 space-y-3">
-                <li class="flex gap-3"><x-icon nama="pin" ukuran="size-5 mt-0.5 shrink-0 text-emas" /> {{ $toko->alamat_toko }}</li>
-                <li class="flex gap-3">
-                    <x-icon nama="whatsapp" ukuran="size-5 mt-0.5 shrink-0 text-emas" />
-                    <a href="{{ $toko->waUrl() }}" class="hover:text-white hover:underline">{{ $toko->no_whatsapp }}</a>
-                </li>
-                <li class="flex gap-3">
-                    <x-icon nama="clock" ukuran="size-5 mt-0.5 shrink-0 text-emas" />
-                    <dl class="grid grid-cols-[4.5rem_1fr] gap-x-2 gap-y-0.5 text-sm tabular-nums">
-                        @foreach ($hari as $kunci => $nama)
-                            @php $j = $toko->jadwal_operasional[$kunci] ?? null; @endphp
-                            <dt>{{ $nama }}</dt>
-                            <dd>{{ $j && $j['is_open'] ? str_replace(':', '.', $j['open']).'–'.str_replace(':', '.', $j['close']).' WIB' : 'Tutup' }}</dd>
+        <div class="grid gap-10 sm:grid-cols-2">
+            {{-- Tautan dan layanan --}}
+            <div class="space-y-10">
+                <nav aria-label="Tautan footer">
+                    <h2 class="font-display text-xl font-semibold text-emas">Jelajahi</h2>
+                    <ul class="mt-3">
+                        @foreach ($menu as [$label, $rute])
+                            <li><a href="{{ route($rute) }}" class="inline-flex min-h-11 items-center text-lg underline-offset-4 hover:underline focus:outline-none focus-visible:underline">{{ $label }}</a></li>
                         @endforeach
-                    </dl>
-                </li>
-            </ul>
+                    </ul>
+                </nav>
+                <div>
+                    <h2 class="font-display text-xl font-semibold text-emas">Layanan</h2>
+                    <ul class="mt-3 space-y-2.5 text-blok-lemah">
+                        <li>Ambil sendiri di toko</li>
+                        <li>Diantar, gratis ongkir mulai @rupiah(\App\Models\Order::gratisOngkirMinimal())</li>
+                        <li>Bayar tunai, transfer, atau QRIS</li>
+                    </ul>
+                </div>
+            </div>
+
+            {{-- Kontak dan jam buka (dari pengaturan toko di database) --}}
+            <div>
+                <h2 class="font-display text-xl font-semibold text-emas">Hubungi kami</h2>
+                <address class="mt-3 not-italic">
+                    <p>{{ $toko->alamat_toko }}</p>
+                    <p class="mt-2"><a href="{{ $toko->waUrl() }}" class="font-semibold underline-offset-4 hover:underline focus:outline-none focus-visible:underline">WhatsApp {{ $toko->no_whatsapp }}</a></p>
+                </address>
+
+                <h2 class="mt-8 font-display text-xl font-semibold text-emas">Jam buka</h2>
+                <x-jadwal :jadwal="$toko->jadwal_operasional" class="mt-3 space-y-1.5 text-base tabular-nums" />
+            </div>
         </div>
     </x-container>
 
-    <div class="border-t border-white/10 py-5 text-center text-sm text-[#B7C9BD]">
-        © {{ date('Y') }} {{ $toko->nama_toko }} · Pasar Pagesangan. Semua hak dilindungi.
+    <div class="border-t border-white/10 py-5 text-center text-sm text-blok-lemah">
+        © {{ date('Y') }} {{ $toko->nama_toko }}, Pasar Pagesangan. Semua hak dilindungi.
     </div>
 </footer>

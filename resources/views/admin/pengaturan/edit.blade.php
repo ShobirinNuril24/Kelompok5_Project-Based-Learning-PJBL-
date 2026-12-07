@@ -64,7 +64,7 @@
                 <x-admin.isian label="Batas waktu pembayaran (menit)" name="batas_pembayaran_menit" type="number" :value="$toko->batas_pembayaran_menit" min="5" max="1440" required />
             </div>
             <div class="mt-5 flex flex-wrap items-start gap-4 border-t border-garis pt-5">
-                <div class="grid size-28 shrink-0 place-items-center overflow-hidden rounded-lg border border-garis bg-white">
+                <div class="grid size-28 shrink-0 place-items-center overflow-hidden rounded-lg border border-garis {{ $toko->gambar_qris ? 'bg-white' : 'bg-kartu' }}">
                     @if ($toko->gambar_qris)
                         <img src="{{ asset('storage/'.$toko->gambar_qris) }}" alt="Kode QRIS saat ini" class="size-full object-contain p-1">
                     @else

@@ -12,107 +12,111 @@
     {{-- Popup toko tutup (muncul setelah checkout ditolak di luar jam operasional) --}}
     @if (session('toko_tutup'))
         <div x-data="{ buka: true }" x-show="buka" x-cloak @keydown.escape.window="buka = false"
-             class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="judul-tutup">
-            <div class="w-full max-w-sm rounded-3xl bg-kartu p-7 text-center shadow-xl">
-                <span class="mx-auto grid size-16 place-items-center rounded-full bg-perhatian text-burgundy"><x-icon nama="clock" ukuran="size-8" /></span>
-                <h2 id="judul-tutup" class="toko-judul mt-4 text-2xl">Toko sedang tutup</h2>
-                <p class="mt-2 text-teks-lemah">{{ session('toko_tutup') }}</p>
-                <p class="mt-2 text-teks-lemah">Keranjang Anda tetap tersimpan.</p>
-                <div class="mt-6 flex flex-col gap-2">
-                    <x-button ukuran="besar" :href="route('produk.index')">Kembali ke katalog</x-button>
-                    <x-button ukuran="besar" varian="garis" @click="buka = false">Tutup</x-button>
+             class="fixed inset-0 z-50 grid place-items-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="judul-tutup">
+            <div class="w-full max-w-md border-t-4 border-sorot bg-kertas p-7 shadow-2xl md:p-9">
+                <h2 id="judul-tutup" class="toko-judul text-3xl">Toko sedang tutup</h2>
+                <p class="mt-3 text-lg">{{ session('toko_tutup') }}</p>
+                <p class="mt-2 text-lg text-teks-lemah">Keranjang Anda tetap tersimpan.</p>
+                <div class="mt-7 flex flex-col gap-3">
+                    <x-tombol ukuran="besar" :href="route('produk.index')">Kembali ke katalog</x-tombol>
+                    <x-tombol ukuran="besar" varian="garis" @click="buka = false">Tutup</x-tombol>
                 </div>
             </div>
         </div>
     @endif
 
     <x-container class="py-8 md:py-12">
-        <p class="toko-eyebrow">Belanjaan Anda</p>
-        <h1 class="toko-judul mt-1 text-3xl md:text-[42px]">Keranjang</h1>
+        <h1 class="toko-judul text-5xl md:text-7xl">Keranjang</h1>
+        @unless ($baris->isEmpty())
+            <p class="mt-3 text-lg text-teks-lemah">{{ $baris->count() }} jenis barang. Jumlah bisa diubah langsung di bawah ini.</p>
+        @endunless
 
         @if ($baris->isEmpty())
-            <div class="mx-auto mt-8 max-w-lg rounded-3xl border border-dashed border-garis bg-kartu p-10 text-center">
-                <span class="mx-auto grid size-16 place-items-center rounded-full bg-aksen-lembut text-aksen-tulisan"><x-icon nama="cart" ukuran="size-7" /></span>
-                <p class="toko-judul mt-4 text-2xl">Keranjang masih kosong</p>
-                <p class="mt-1 text-teks-lemah">Pilih produk dulu di katalog.</p>
-                <x-button ukuran="besar" :href="route('produk.index')" class="mt-6">Lihat Produk</x-button>
+            <div class="mt-8 border-2 border-dashed border-garis-tegas px-6 py-16 text-center md:py-24">
+                <p class="toko-judul text-3xl md:text-5xl">Keranjang masih kosong</p>
+                <p class="mx-auto mt-3 max-w-sm text-lg text-teks-lemah">Pilih produk dulu di katalog.</p>
+                <x-tombol ukuran="besar" :href="route('produk.index')" class="mt-8">Lihat Produk</x-tombol>
             </div>
         @else
-            <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_380px] lg:gap-8">
-                <ul class="space-y-3">
+            <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
+                <ul class="border-t-2 border-teks">
                     @foreach ($baris as $b)
                         @php $p = $b['produk']; @endphp
-                        <li @class(['flex gap-4 rounded-2xl border bg-kartu p-4 sm:p-5', 'border-garis' => ! $b['masalah'], 'border-bahaya/50' => $b['masalah']])>
-                            <a href="{{ route('produk.show', $p->slug) }}" class="shrink-0 overflow-hidden rounded-xl bg-perhatian" tabindex="-1" aria-hidden="true">
-                                <x-gambar-produk :produk="$p" class="size-20 !bg-transparent sm:size-24" />
+                        <li @class(['flex gap-4 border-b border-garis py-5 sm:gap-5', '-mx-4 border-l-4 border-l-bahaya bg-bahaya-lembut px-4 sm:-mx-5 sm:px-5' => $b['masalah']])>
+                            <a href="{{ route('produk.show', $p->slug) }}" class="block shrink-0" tabindex="-1" aria-hidden="true">
+                                <x-foto :produk="$p" class="size-20 rounded-[3px] sm:size-24" />
                             </a>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
-                                        <a href="{{ route('produk.show', $p->slug) }}" class="font-bold leading-snug hover:underline">{{ $p->nama_produk }}</a>
-                                        <p class="text-sm tabular-nums text-teks-lemah">@rupiah($p->harga) / {{ $p->satuan }}</p>
+                                        <a href="{{ route('produk.show', $p->slug) }}" class="text-lg font-bold leading-snug underline-offset-4 hover:underline focus:outline-none focus-visible:underline">{{ $p->nama_produk }}</a>
+                                        <p class="mt-0.5 text-base tabular-nums text-teks-lemah">@rupiah($p->harga) / {{ $p->satuan }}</p>
                                     </div>
-                                    <form method="POST" action="{{ route('keranjang.destroy', $p) }}">
+                                    <form method="POST" action="{{ route('keranjang.destroy', $p) }}" class="-mr-2 -mt-1">
                                         @csrf @method('DELETE')
-                                        <button class="grid size-11 place-items-center rounded-xl text-bahaya hover:bg-bahaya-lembut focus:outline-none focus-visible:ring-2 focus-visible:ring-fokus"
+                                        <button class="grid size-11 place-items-center rounded-md text-teks-lemah transition-colors hover:bg-bahaya-lembut hover:text-bahaya focus:outline-none focus-visible:ring-2 focus-visible:ring-fokus"
                                                 aria-label="Hapus {{ $p->nama_produk }} dari keranjang"><x-icon nama="trash" /></button>
                                     </form>
                                 </div>
                                 @if ($b['masalah'])
-                                    <p class="mt-1 flex items-center gap-1.5 text-sm font-semibold text-bahaya"><x-icon nama="alert" ukuran="size-4" /> {{ $b['masalah'] }}</p>
+                                    <p class="mt-2 flex items-center gap-1.5 text-base font-bold text-bahaya"><x-icon nama="alert" ukuran="size-4 shrink-0" /> {{ $b['masalah'] }}</p>
                                 @endif
 
-                                <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-                                    <form method="POST" action="{{ route('keranjang.update', $p) }}" x-data
-                                          class="flex items-stretch overflow-hidden rounded-xl border border-garis">
+                                <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                                    <form method="POST" action="{{ route('keranjang.update', $p) }}" x-data class="stepper">
                                         @csrf @method('PATCH')
                                         <button type="button" aria-label="Kurangi jumlah {{ $p->nama_produk }}"
-                                                @click="const i = $refs.jml; if (+i.value > 1) { i.value = +i.value - 1; $root.requestSubmit() }"
-                                                class="grid w-11 place-items-center hover:bg-aksen-lembut focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fokus"><x-icon nama="minus" ukuran="size-4" /></button>
+                                                @click="const i = $refs.jml; if (+i.value > 1) { i.value = +i.value - 1; $root.requestSubmit() }"><x-icon nama="minus" ukuran="size-4" /></button>
                                         <label class="sr-only" for="jumlah-{{ $p->id }}">Jumlah {{ $p->nama_produk }}</label>
                                         <input id="jumlah-{{ $p->id }}" x-ref="jml" type="number" name="jumlah" min="1" max="{{ \App\Models\Product::MAKS_JUMLAH }}" value="{{ $b['jumlah'] }}"
-                                               @change="$el.form.requestSubmit()"
-                                               class="min-h-11 w-14 border-x border-garis bg-transparent text-center font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-inset focus:ring-fokus [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
+                                               @change="$el.form.requestSubmit()">
                                         <button type="button" aria-label="Tambah jumlah {{ $p->nama_produk }}"
-                                                @click="const i = $refs.jml; if (+i.value < {{ \App\Models\Product::MAKS_JUMLAH }}) { i.value = +i.value + 1; $root.requestSubmit() }"
-                                                class="grid w-11 place-items-center hover:bg-aksen-lembut focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fokus"><x-icon nama="plus" ukuran="size-4" /></button>
+                                                @click="const i = $refs.jml; if (+i.value < {{ \App\Models\Product::MAKS_JUMLAH }}) { i.value = +i.value + 1; $root.requestSubmit() }"><x-icon nama="plus" ukuran="size-4" /></button>
                                     </form>
-                                    <span class="text-lg font-extrabold tabular-nums">@rupiah($b['subtotal'])</span>
+                                    <x-harga :nilai="$b['subtotal']" class="text-[26px] text-aksen-tulisan" />
                                 </div>
                             </div>
                         </li>
                     @endforeach
                 </ul>
 
-                <aside class="h-fit rounded-3xl border border-garis bg-kartu p-6 lg:sticky lg:top-40">
-                    <h2 class="toko-judul text-2xl">Ringkasan</h2>
-                    <dl class="mt-5 space-y-2">
-                        <div class="flex justify-between"><dt class="text-teks-lemah">Subtotal</dt><dd class="text-xl font-extrabold tabular-nums">@rupiah($total)</dd></div>
-                    </dl>
+                {{-- Ringkasan: selembar nota di sisi kanan --}}
+                <aside class="h-fit lg:sticky lg:top-40" aria-label="Ringkasan keranjang">
+                    <div class="nota-bungkus">
+                        <div class="nota p-6 pb-8 sm:p-7 sm:pb-9">
+                            <h2 class="toko-judul text-3xl">Ringkasan</h2>
+                            <dl class="mt-5">
+                                <div class="pos">
+                                    <dt class="text-lg">Subtotal</dt>
+                                    <dd><x-harga :nilai="$total" class="text-[28px] text-aksen-tulisan" /></dd>
+                                </div>
+                            </dl>
 
-                    {{-- Penanda gratis ongkir (aturan D-6), hanya informasi --}}
-                    <div class="mt-5 rounded-2xl bg-perhatian p-4">
-                        <p class="flex items-start gap-2 text-sm font-semibold">
-                            <x-icon nama="truck" ukuran="size-5 shrink-0 text-aksen-tulisan" />
-                            @if ($kurangGratis > 0)
-                                <span>Tambah @rupiah($kurangGratis) lagi untuk gratis ongkir bila diantar.</span>
+                            {{-- Penanda gratis ongkir (aturan D-6), hanya informasi --}}
+                            <div class="mt-6 border border-dashed border-garis-tegas p-4">
+                                <p class="flex items-start gap-2.5 text-[15px] font-semibold leading-snug">
+                                    <x-icon nama="truck" ukuran="size-5 shrink-0 text-aksen-tulisan" />
+                                    @if ($kurangGratis > 0)
+                                        <span>Tambah @rupiah($kurangGratis) lagi untuk gratis ongkir bila diantar.</span>
+                                    @else
+                                        <span>Belanjaan Anda dapat gratis ongkir bila diantar.</span>
+                                    @endif
+                                </p>
+                                <div class="mt-3 h-2.5 bg-garis" role="progressbar" aria-label="Menuju gratis ongkir" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $persenGratis }}">
+                                    <div class="h-full bg-sorot" style="width: {{ $persenGratis }}%"></div>
+                                </div>
+                            </div>
+                            <p class="mt-4 text-[15px] leading-relaxed text-teks-lemah">Gratis ongkir untuk belanja mulai @rupiah($minimalGratis). Di bawah itu, ongkir pengantaran ditentukan admin setelah pesanan dikonfirmasi lewat WhatsApp.</p>
+
+                            @if ($bermasalah)
+                                <p class="mt-5 text-[15px] font-bold text-bahaya">Perbaiki produk yang bermasalah sebelum checkout.</p>
+                                <x-tombol ukuran="besar" class="mt-3 w-full" disabled>Lanjut ke Checkout</x-tombol>
                             @else
-                                <span>Belanjaan Anda dapat gratis ongkir bila diantar.</span>
+                                <x-tombol ukuran="besar" :href="route('checkout.create')" class="mt-6 w-full">Lanjut ke Checkout</x-tombol>
                             @endif
-                        </p>
-                        <div class="mt-3 h-2 overflow-hidden rounded-full bg-white/80 dark:bg-black/20" role="progressbar" aria-label="Menuju gratis ongkir" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $persenGratis }}">
-                            <div class="h-full rounded-full bg-aksen" style="width: {{ $persenGratis }}%"></div>
+                            <a href="{{ route('produk.index') }}" class="tautan mt-3 flex min-h-11 items-center justify-center no-underline hover:underline">Lanjut belanja</a>
                         </div>
                     </div>
-                    <p class="mt-3 text-sm text-teks-lemah">Gratis ongkir untuk belanja mulai @rupiah($minimalGratis). Di bawah itu, ongkir pengantaran ditentukan admin setelah pesanan dikonfirmasi lewat WhatsApp.</p>
-
-                    @if ($bermasalah)
-                        <p class="mt-4 text-sm font-semibold text-bahaya">Perbaiki produk yang bermasalah sebelum checkout.</p>
-                        <x-button ukuran="besar" class="mt-4 w-full" disabled>Lanjut ke Checkout</x-button>
-                    @else
-                        <x-button ukuran="besar" :href="route('checkout.create')" class="mt-5 w-full">Lanjut ke Checkout <x-icon nama="arrow-right" ukuran="size-5" /></x-button>
-                    @endif
-                    <a href="{{ route('produk.index') }}" class="mt-3 flex min-h-11 items-center justify-center font-semibold text-aksen-tulisan hover:underline">Lanjut belanja</a>
                 </aside>
             </div>
         @endif
